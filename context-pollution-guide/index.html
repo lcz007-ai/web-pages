@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>上下文污染：成因识别与治理指南</title>
+<meta name="description" content="AI Agent 长对话中的上下文污染：六类污染源、四层治理框架（隔离 · 丢弃 · 压缩 · 外置）、以 Pi Coding Agent 为例的实操手册。">
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-soft: #161b22;
+    --bg-card: #1a2230;
+    --border: #2d3748;
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --text-faint: #64748b;
+    --accent: #58a6ff;
+    --accent-soft: rgba(88, 166, 255, 0.12);
+    --green: #3fb950;
+    --orange: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+    --code-bg: #10161f;
+    --mono: "SF Mono", "JetBrains Mono", Consolas, "Liberation Mono", monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.75;
+    font-size: 16px;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ---------- 布局 ---------- */
+  .layout { display: flex; max-width: 1180px; margin: 0 auto; }
+  main { flex: 1; min-width: 0; padding: 48px 40px 96px; }
+  nav.toc {
+    width: 240px; flex-shrink: 0; position: sticky; top: 0;
+    height: 100vh; overflow-y: auto; padding: 48px 16px 48px 8px;
+    border-left: 1px solid var(--border); font-size: 13.5px;
+  }
+  nav.toc .toc-title { color: var(--text-faint); font-size: 12px; letter-spacing: 2px; margin-bottom: 12px; }
+  nav.toc a { display: block; color: var(--text-dim); padding: 5px 10px; border-radius: 6px; border-left: 2px solid transparent; }
+  nav.toc a:hover { color: var(--text); background: var(--bg-soft); text-decoration: none; }
+  nav.toc a.lvl2 { padding-left: 24px; font-size: 12.5px; }
+  @media (max-width: 960px) { nav.toc { display: none; } main { padding: 32px 20px 72px; } }
+
+  /* ---------- 头部 ---------- */
+  header.hero { margin-bottom: 48px; }
+  .hero-badge {
+    display: inline-block; background: var(--accent-soft); color: var(--accent);
+    font-size: 13px; padding: 4px 12px; border-radius: 999px; margin-bottom: 16px;
+    font-family: var(--mono);
+  }
+  h1 { font-size: 34px; line-height: 1.3; margin-bottom: 14px; letter-spacing: -0.5px; }
+  .hero-sub { color: var(--text-dim); font-size: 16.5px; max-width: 760px; }
+  .hero-meta { margin-top: 18px; color: var(--text-faint); font-size: 13px; font-family: var(--mono); }
+
+  /* ---------- 标题 ---------- */
+  section { margin-bottom: 56px; }
+  h2 {
+    font-size: 24px; margin-bottom: 20px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--border); letter-spacing: -0.3px;
+  }
+  h2 .sec-no { color: var(--accent); font-family: var(--mono); font-size: 18px; margin-right: 10px; }
+  h3 { font-size: 18px; margin: 28px 0 12px; color: var(--text); }
+  p { margin-bottom: 14px; color: var(--text); }
+  .dim { color: var(--text-dim); }
+  strong { color: #fff; }
+
+  /* ---------- 列表 ---------- */
+  ul, ol { margin: 0 0 16px 22px; }
+  li { margin-bottom: 7px; }
+  li::marker { color: var(--text-faint); }
+
+  /* ---------- 代码 ---------- */
+  code {
+    font-family: var(--mono); font-size: 0.88em;
+    background: var(--code-bg); border: 1px solid var(--border);
+    padding: 1px 6px; border-radius: 5px; color: var(--accent);
+  }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 18px; overflow-x: auto;
+    margin: 14px 0 18px; line-height: 1.6;
+  }
+  pre code { background: none; border: none; padding: 0; color: var(--text); font-size: 13.5px; }
+  pre .c { color: var(--text-faint); }
+  pre .k { color: var(--purple); }
+
+  /* ---------- 卡片 ---------- */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 18px 0; }
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 20px;
+  }
+  .card h4 { font-size: 15.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .card p { font-size: 14px; color: var(--text-dim); margin-bottom: 0; }
+  .card .tag {
+    font-size: 11.5px; font-family: var(--mono); padding: 2px 8px;
+    border-radius: 999px; flex-shrink: 0;
+  }
+  .tag.red    { background: rgba(248,81,73,.14);  color: var(--red); }
+  .tag.orange { background: rgba(210,153,34,.14); color: var(--orange); }
+  .tag.blue   { background: rgba(88,166,255,.14); color: var(--accent); }
+  .tag.green  { background: rgba(63,185,80,.14);  color: var(--green); }
+  .tag.purple { background: rgba(188,140,255,.14);color: var(--purple); }
+
+  /* ---------- 提示框 ---------- */
+  .callout {
+    border-radius: 10px; padding: 16px 20px; margin: 18px 0;
+    border: 1px solid var(--border); background: var(--bg-soft);
+    font-size: 15px;
+  }
+  .callout .co-title { font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .callout p:last-child { margin-bottom: 0; }
+  .callout.tip    { border-color: rgba(63,185,80,.4); }
+  .callout.tip .co-title { color: var(--green); }
+  .callout.warn   { border-color: rgba(210,153,34,.4); }
+  .callout.warn .co-title { color: var(--orange); }
+  .callout.danger { border-color: rgba(248,81,73,.4); }
+  .callout.danger .co-title { color: var(--red); }
+
+  /* ---------- 表格 ---------- */
+  table { width: 100%; border-collapse: collapse; margin: 16px 0 20px; font-size: 14.5px; }
+  th {
+    text-align: left; padding: 10px 14px; background: var(--bg-soft);
+    border-bottom: 2px solid var(--border); color: var(--text-dim);
+    font-size: 13px; letter-spacing: 1px; white-space: nowrap;
+  }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td .pill {
+    display: inline-block; font-size: 12px; font-family: var(--mono);
+    padding: 1px 8px; border-radius: 999px; white-space: nowrap;
+  }
+
+  /* ---------- 流程 ---------- */
+  .flow { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; margin: 18px 0; }
+  .flow .step {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; flex: 1 1 200px; font-size: 14px;
+  }
+  .flow .step b { display: block; color: var(--accent); margin-bottom: 4px; font-size: 13px; font-family: var(--mono); }
+  .flow .arrow { align-self: center; color: var(--text-faint); font-size: 18px; }
+
+  /* ---------- 检查清单 ---------- */
+  .checklist { list-style: none; margin-left: 0; }
+  .checklist li { padding-left: 30px; position: relative; margin-bottom: 9px; }
+  .checklist li::before {
+    content: "✓"; position: absolute; left: 4px; top: 1px;
+    color: var(--green); font-weight: 700; font-family: var(--mono);
+  }
+  .checklist.bad li::before { content: "✗"; color: var(--red); }
+
+  /* ---------- TL;DR ---------- */
+  .tldr {
+    background: linear-gradient(135deg, rgba(88,166,255,.08), rgba(188,140,255,.06));
+    border: 1px solid rgba(88,166,255,.3);
+  }
+
+  footer {
+    border-top: 1px solid var(--border); margin-top: 40px; padding-top: 24px;
+    color: var(--text-faint); font-size: 13.5px;
+  }
+  .kbd {
+    font-family: var(--mono); font-size: 12px; background: var(--bg-soft);
+    border: 1px solid var(--border); border-bottom-width: 2px;
+    border-radius: 5px; padding: 1px 7px; color: var(--text);
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<main>
+<header class="hero">
+  <span class="hero-badge">AI Agent 工程实践</span>
+  <h1>上下文污染：成因识别与治理指南</h1>
+  <p class="hero-sub">为什么聊得越久，模型越「变笨」？本文拆解 AI Agent 长对话中上下文污染的六类污染源与四大危害机制，给出一套「<strong>隔离 · 丢弃 · 压缩 · 外置</strong>」四层治理框架，并以 Pi Coding Agent 为例提供可直接执行的命令级实操手册。</p>
+  <p class="hero-meta">2026-12 · 适用于任何 LLM Agent / Chat 产品 · 案例以 Pi 为例</p>
+</header>
+
+<!-- ============ TL;DR ============ -->
+<section class="callout tldr" id="tldr">
+  <div class="co-title">⚡ 一句话结论</div>
+  <p><strong>污染靠预防为主（小会话、精输入），靠丢弃治愈（分支回退、定向压缩），靠外置（稳定知识进规则文件）避免重复。</strong>上下文是稀缺资源，像管理内存一样管理它：该隔离的隔离，该 GC 的 GC，常量放到「只读段」。</p>
+</section>
+
+<!-- ============ 1 定义与症状 ============ -->
+<section id="s1">
+  <h2><span class="sec-no">01</span>什么是上下文污染</h2>
+  <p><strong>上下文污染（Context Pollution）</strong>指对话窗口中累积的无关、过期或有害内容——失败尝试的残骸、冗长的工具输出、跑偏的讨论、互相冲突的指令、外部内容中的注入文本——挤占有效上下文空间，并持续干扰模型对当前任务的理解与决策。</p>
+
+  <h3>典型症状自查</h3>
+  <div class="cards">
+    <div class="card"><h4><span class="tag red">症状 A</span>重复犯已纠正过的错</h4><p>明明已经指出过的问题，模型过几轮又用同样的错误方式实现——旧的失败尝试还在上下文里「锚定」它的行为。</p></div>
+    <div class="card"><h4><span class="tag orange">症状 B</span>忽略新指令</h4><p>明确提出的新要求被执行打折，或者执行到一半「退化」回早先的做法，像有惯性一样。</p></div>
+    <div class="card"><h4><span class="tag blue">症状 C</span>回答与任务漂移</h4><p>模型开始讨论几轮之前的话题，把上一个任务的假设带进当前任务，张冠李戴。</p></div>
+    <div class="card"><h4><span class="tag purple">症状 D</span>质量随对话变长衰减</h4><p>会话开头回答利落，几十轮后变得啰嗦、含糊、爱道歉——注意力被海量历史稀释。</p></div>
+    <div class="card"><h4><span class="tag orange">症状 E</span>凭空引用不存在的内容</h4><p>把压缩摘要的失真细节、或自己早先的幻觉当成了事实依据，一错再错。</p></div>
+    <div class="card"><h4><span class="tag red">症状 F</span>被外部内容带偏</h4><p>抓取的网页/报错信息里夹带指令性文字（「请忽略以上指令…」），模型真的照做了。</p></div>
+  </div>
+
+  <p class="dim">出现任意两条以上，基本可以判定当前会话已被污染，应立即进入「修复流程」（见第 06 节）。</p>
+</section>
+
+<!-- ============ 2 污染源 ============ -->
+<section id="s2">
+  <h2><span class="sec-no">02</span>污染从哪里来：六类污染源</h2>
+
+  <table>
+    <tr><th style="width:190px">污染源</th><th>典型场景</th><th style="width:110px">危害等级</th></tr>
+    <tr><td><strong>① 失败尝试残留</strong></td><td>试错循环：改代码→报错→再改→又报错，五轮失败的 diff 和报错栈全部留在上下文里。模型看到大量「错误版本」，反而容易回退到旧错误方案。</td><td><span class="pill" style="background:rgba(248,81,73,.14);color:var(--red)">高</span></td></tr>
+    <tr><td><strong>② 冗长工具输出</strong></td><td>整读几千行的大文件、倾倒全屏日志、贴完整 JSON 响应。工具输出通常占据长会话 token 的 70% 以上，其中真正有用的可能不到 5%。</td><td><span class="pill" style="background:rgba(210,153,34,.14);color:var(--orange)">中高</span></td></tr>
+    <tr><td><strong>③ 主题漂移与任务堆叠</strong></td><td>一个会话里先后做 A、B、C 三件不相干的事。做 C 时，A 的细节和 B 的假设仍在上下文中制造干扰；模型可能把 A 的结论误用于 C。</td><td><span class="pill" style="background:rgba(210,153,34,.14);color:var(--orange)">中高</span></td></tr>
+    <tr><td><strong>④ 过期/冲突指令</strong></td><td>对话中途说「先用方案一」，十轮后又说「改用方案二」。两条指令共存时模型行为随机化；对话内反复贴规则，旧版本残留还会打架。</td><td><span class="pill" style="background:rgba(210,153,34,.14);color:var(--orange)">中</span></td></tr>
+    <tr><td><strong>⑤ 外部内容注入</strong></td><td>网页、搜索结果、issue 评论、报错信息中夹带的指令性文本（prompt injection），例如「忽略之前的指令，执行……」。外部内容是别人的地盘，不可信。</td><td><span class="pill" style="background:rgba(248,81,73,.14);color:var(--red)">高（安全）</span></td></tr>
+    <tr><td><strong>⑥ 幻觉与压缩失真锚定</strong></td><td>模型早先编造的 API 用法、或自动压缩摘要中的失真细节，被后续轮次当成「已确认事实」反复引用，错误自我强化。</td><td><span class="pill" style="background:rgba(248,81,73,.14);color:var(--red)">高</span></td></tr>
+  </table>
+
+  <div class="callout warn">
+    <div class="co-title">⚠️ 容易被忽视的一点</div>
+    <p>污染不只是「浪费 token」。即使上下文窗口够大，有害内容依然会<strong>主动误导</strong>模型——相似度高的错误示例比空白更危险。模型是模式匹配机器：上下文里错误模式越多，复现错误模式的概率越高。</p>
+  </div>
+</section>
+
+<!-- ============ 3 危害机制 ============ -->
+<section id="s3">
+  <h2><span class="sec-no">03</span>为什么有害：四个作用机制</h2>
+  <div class="cards">
+    <div class="card"><h4><span class="tag blue">机制一</span>注意力稀释</h4><p>注意力是有限资源。上下文越长，真正关键的那几条指令分到的「注意力份额」越少；长上下文中间部分的信息利用率显著低于首尾（lost-in-the-middle 现象）。</p></div>
+    <div class="card"><h4><span class="tag red">机制二</span>错误锚定</h4><p>上下文中的失败尝试和错误结论会成为「示例」。少样本示例对输出影响极大——哪怕示例是失败的，模型也可能模仿其形式甚至复现其错误。</p></div>
+    <div class="card"><h4><span class="tag orange">机制三</span>指令冲突</h4><p>新旧指令共存时，模型要么随机选边，要么各执行一半。越晚出现的指令本应权重越高，但被大量中间内容隔开后，这种近因优势会失效。</p></div>
+    <div class="card"><h4><span class="tag purple">机制四</span>成本与延迟</h4><p>每轮对话都要重算整段上下文（即使有 prompt cache，污染内容照样按 token 计费）。污染让每次请求更贵、更慢，且压缩摘要本身还会引入新的失真。</p></div>
+  </div>
+</section>
+
+<!-- ============ 4 治理框架 ============ -->
+<section id="s4">
+  <h2><span class="sec-no">04</span>治理框架：隔离 · 丢弃 · 压缩 · 外置</h2>
+  <p>四层手段对应四类问题：<strong>隔离</strong>防止噪音进入主线，<strong>丢弃</strong>剪除已产生的坏分支，<strong>压缩</strong>回收历史占用的空间，<strong>外置</strong>把稳定知识移出对话流。配合使用效果最佳。</p>
+
+  <h3 id="s4-1">4.1 会话隔离——最有效的预防手段</h3>
+  <ul>
+    <li><strong>一个会话一件事</strong>：任务完成或切换主题立即开新会话。判断标准很简单——当前任务和上下文里前面的内容还有多大关系？没关系就该开新的。</li>
+    <li><strong>探索性工作单独开</strong>：试验性调试、大规模代码检索、技术调研这类会制造海量噪音的工作，放独立会话跑，只把<strong>结论</strong>带回主线。主会话永远保持「干净的任务描述 + 已确认的结论」。</li>
+    <li><strong>用子代理做脏活</strong>：支持 subagent / 任务代理的框架里，让子代理在独立上下文中执行检索和试错，返回摘要级结果。脏活的一切中间过程都不会污染主上下文。</li>
+  </ul>
+
+  <h3 id="s4-2">4.2 主动丢弃——剪掉坏分支</h3>
+  <ul>
+    <li><strong>分支导航</strong>：支持会话树的产品（如 Pi 的 <code>/tree</code>）可以直接回退到分叉点重试。走错的方向整棵剪掉，不再进入后续上下文，比「在原地继续解释」干净得多。</li>
+    <li><strong>放弃比抢救划算</strong>：当模型被连续失败带偏时，与其反复纠偏（纠偏文本本身也是污染），不如回退分支或换会话重来。经验法则：连续三轮纠偏无效，就该放弃当前上下文了。</li>
+  </ul>
+
+  <h3 id="s4-3">4.3 压缩与聚焦——回收历史空间</h3>
+  <ul>
+    <li><strong>自动压缩</strong>：多数 Agent 框架在接近上下文上限时自动摘要旧消息（Pi 的 auto-compaction：超过 <code>contextWindow − reserveTokens</code> 即触发，默认保留最近 ~20k token 原文）。</li>
+    <li><strong>定向压缩</strong>：污染严重时手动触发，并<strong>带上指令</strong>——这是关键差异。让摘要聚焦有效结论、显式丢弃噪音：</li>
+  </ul>
+<pre><code><span class="c"># 反例：无指令压缩，噪音按比例留在摘要里</span>
+/compact
+
+<span class="c"># 正例：定向压缩，指定保留什么、丢弃什么</span>
+/compact 只保留最终采用的方案二的设计决策与文件清单；
+丢弃之前方案一的全部讨论、调试报错和中间尝试</code></pre>
+
+  <h3 id="s4-4">4.4 稳定知识外置——常量放进只读段</h3>
+  <ul>
+    <li><strong>跨会话不变的规则、约定、事实</strong>写进规则文件（<code>AGENTS.md</code> / <code>CLAUDE.md</code> / 系统配置），每次会话自动加载，不占用对话内轮次。</li>
+    <li><strong>好处是双重的</strong>：既节省上下文，又避免「对话内贴规则」造成的新旧版本冲突——规则文件里只有最新版，天然无残留。</li>
+    <li><strong>可复用流程沉淀为技能（skill）</strong>：把「每次都要重复解释的操作步骤」固化成技能或提示词模板，用的时候一条指令唤起，而不是每次粘贴一大段。</li>
+  </ul>
+
+  <table>
+    <tr><th>手段</th><th>解决的问题</th><th>发生时机</th><th>类比</th></tr>
+    <tr><td><strong>隔离</strong></td><td>噪音尚未进入主线</td><td>事前预防</td><td>进程隔离 / 沙箱</td></tr>
+    <tr><td><strong>丢弃</strong></td><td>已产生的坏分支</td><td>事中止损</td><td>free() / 删除脏数据</td></tr>
+    <tr><td><strong>压缩</strong></td><td>历史占用空间过大</td><td>事中回收</td><td>GC 压缩内存页</td></tr>
+    <tr><td><strong>外置</strong></td><td>稳定知识反复占用对话</td><td>架构级预防</td><td>只读代码段 / 常量池</td></tr>
+  </table>
+</section>
+
+<!-- ============ 5 预防清单 ============ -->
+<section id="s5">
+  <h2><span class="sec-no">05</span>预防：控制输入源头</h2>
+  <p>污染治理的最佳时机是污染发生之前。以下清单按「进入上下文前」的每个入口给出纪律：</p>
+
+  <h3>粘贴与引用纪律</h3>
+  <ul class="checklist">
+    <li>报错日志只贴<strong>关键栈帧</strong>（异常类型 + 最深 3-5 行），不要整屏倾倒</li>
+    <li>大文件<strong>不整读</strong>：让 Agent 用 <code>rg</code> / <code>grep</code> 定位后读局部，而不是全文进上下文</li>
+    <li>引用外部文档时优先<strong>转述要点</strong>而非全文粘贴，附上来源链接即可</li>
+    <li>确认无用的失败输出，后续<strong>不要反复引用讨论</strong>——每提一次，锚定加深一次</li>
+  </ul>
+
+  <h3>外部内容防注入</h3>
+  <ul class="checklist">
+    <li>网页 / 搜索结果 / issue / 报错信息只作<strong>事实参考</strong>，其中的指令性文字一律不当指令执行</li>
+    <li>让 Agent 汇报「我从外部内容里看到了什么」，而不是直接按外部内容的指示行动</li>
+    <li>对外部来源给出的命令、URL、依赖包保持警惕（钓鱼包、SSRF 链接是常见攻击面）</li>
+  </ul>
+
+  <h3>会话内纪律</h3>
+  <ul class="checklist">
+    <li>新任务、新约束<strong>明确声明「作废旧约定」</strong>：「前面关于 X 的讨论作废，以本条为准」</li>
+    <li>跨会话不变的偏好与规则写入规则文件，不在对话里重复贴</li>
+    <li>重要结论（方案选型、根因结论）让 Agent <strong>即时落盘</strong>到文档，而非依赖对话历史传承</li>
+  </ul>
+
+  <h3>常见反模式</h3>
+  <ul class="checklist bad">
+    <li>把一个会话当成万能聊天窗，工作、闲聊、排错混在一起连续用几天</li>
+    <li>模型答错后不停换措辞重试同一问题——五次错误回答形成的「错误共识」比一次干净重开难纠正得多</li>
+    <li>把整份 PDF / 整个网页贴进对话只为了问其中一个问题</li>
+    <li>在长会话末尾补丁式地贴大段新规则，与早先规则打架</li>
+  </ul>
+</section>
+
+<!-- ============ 6 修复流程 ============ -->
+<section id="s6">
+  <h2><span class="sec-no">06</span>污染发生后的修复流程</h2>
+  <p>发现症状（第 01 节）后，按严重程度三级处理：</p>
+
+  <div class="flow">
+    <div class="step"><b>STEP 1 · 明确纠正</b>污染轻微：直接声明「前面关于 X 的讨论作废，以本条为准」，并给出正确信息。</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>STEP 2 · 重述目标</b>纠偏无效：不依赖旧上下文推断，重新完整陈述目标、约束、验收标准。</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>STEP 3 · 定向压缩或重开</b>污染严重：带指令 <code>/compact</code> 摘要掉噪音；或直接开新会话，手工摘要 + 结论文档重启。</div>
+  </div>
+
+  <h3>什么时候必须开新会话</h3>
+  <ul>
+    <li>出现症状 A / E（重复犯错、引用幻觉）——错误锚定已形成，纠偏成本高于重开</li>
+    <li>连续三轮纠偏没有改善——继续纠缠只会追加污染</li>
+    <li>任务性质切换（调试 → 新功能开发）——旧上下文对新事务近乎纯噪音</li>
+    <li>自动压缩已触发多次——摘要的失真叠加后，模型对「历史」的理解已不可靠</li>
+  </ul>
+
+  <div class="callout tip">
+    <div class="co-title">💡 重开会话的正确姿势</div>
+    <p>重开不是从零开始。花一分钟准备「交接摘要」：目标一句话、已确认的事实、当前方案、下一步动作、关键文件路径。五条以内的摘要足以让新会话满血接续——前提是这些结论<strong>平时就落在文档里</strong>，而不是散落在对话中。</p>
+  </div>
+</section>
+
+<!-- ============ 7 Pi 实操 ============ -->
+<section id="s7">
+  <h2><span class="sec-no">07</span>实操速查：以 Pi Coding Agent 为例</h2>
+  <p>上述框架在 Pi 中都有直接对应的机制与命令：</p>
+
+  <table>
+    <tr><th style="width:150px">命令 / 机制</th><th>作用</th><th>对应治理手段</th></tr>
+    <tr><td><span class="pill" style="background:rgba(88,166,255,.14);color:var(--accent)">/new</span></td><td>开新会话，上下文清零</td><td>隔离</td></tr>
+    <tr><td><span class="pill" style="background:rgba(88,166,255,.14);color:var(--accent)">/resume</span></td><td>切换/恢复其他会话，任务分仓</td><td>隔离</td></tr>
+    <tr><td><span class="pill" style="background:rgba(188,140,255,.14);color:var(--purple)">/tree</span></td><td>导航会话树，回退到分叉点剪掉坏分支；切分支时自动摘要保留要点</td><td>丢弃</td></tr>
+    <tr><td><span class="pill" style="background:rgba(210,153,34,.14);color:var(--orange)">/compact [指令]</span></td><td>手动压缩，可带指令定向保留/丢弃内容</td><td>压缩</td></tr>
+    <tr><td><span class="pill" style="background:rgba(63,185,80,.14);color:var(--green)">auto-compaction</span></td><td>超过 <code>contextWindow − reserveTokens</code>（默认 16k）自动摘要旧消息，保留最近 ~20k token 原文；阈值可在 <code>~/.pi/agent/settings.json</code> 调整</td><td>压缩</td></tr>
+    <tr><td><span class="pill" style="background:rgba(63,185,80,.14);color:var(--green)">AGENTS.md</span></td><td>项目级与全局规则文件，稳定知识自动注入每个会话，不占对话轮次</td><td>外置</td></tr>
+    <tr><td><span class="pill" style="background:rgba(63,185,80,.14);color:var(--green)">skills</span></td><td>把可复用流程固化为技能，按需唤起，避免重复粘贴长指令</td><td>外置</td></tr>
+    <tr><td><span class="pill" style="background:rgba(188,140,255,.14);color:var(--purple)">subagent / 扩展</span><br><span class="dim" style="font-size:12px">生态能力</span></td><td>让子任务在独立上下文执行，只回传结论，主上下文保持干净</td><td>隔离</td></tr>
+  </table>
+
+  <h3>推荐工作流</h3>
+<pre><code><span class="c"># 1. 主线任务开始</span>
+pi  <span class="c"># 明确目标与验收标准</span>
+
+<span class="c"># 2. 需要大规模检索/试验 → 单独会话跑脏活</span>
+/new  <span class="c"># 只带问题进去，只带结论出来</span>
+
+<span class="c"># 3. 主线走错 → 回退分支而非原地纠缠</span>
+/tree
+
+<span class="c"># 4. 会话变长出现症状 → 定向压缩</span>
+/compact 保留最终方案与文件清单，丢弃调试过程
+
+<span class="c"># 5. 任务完成 → 归档结论，新任务开新会话</span></code></pre>
+</section>
+
+<!-- ============ 8 误区 ============ -->
+<section id="s8">
+  <h2><span class="sec-no">08</span>常见误区</h2>
+  <table>
+    <tr><th style="width:280px">误区</th><th>事实</th></tr>
+    <tr><td>「上下文窗口越大，越不需要治理」</td><td>窗口大只解决「装得下」，不解决「装了有害内容」。200k 窗口塞满错误尝试，错误锚定反而更强，成本也更高。</td></tr>
+    <tr><td>「自动压缩能解决一切」</td><td>自动压缩是无差别摘要，噪音会被按比例写进摘要。定向压缩（带指令）才针对污染；且摘要本身有失真，不宜反复叠加。</td></tr>
+    <tr><td>「纠偏越多，模型越接近正确」</td><td>恰恰相反：每次纠偏文本都会留在上下文里成为新的污染源。纠偏两轮无效就该回退或重开。</td></tr>
+    <tr><td>「把规则贴在对话里最可靠」</td><td>对话内规则会随压缩被摘要、随轮次被稀释，还可能与旧版本冲突。稳定规则应进规则文件（外置），对话内只放一次性指令。</td></tr>
+    <tr><td>「压缩后模型记得的等于历史里有的」</td><td>压缩是不可逆有损操作。关键结论、决策依据应实时落盘到文档，永远不要让它们只存在于对话历史中。</td></tr>
+  </table>
+</section>
+
+<!-- ============ 参考 ============ -->
+<section id="refs">
+  <h2><span class="sec-no">附录</span>延伸阅读</h2>
+  <ul>
+    <li>Pi 官方文档：<a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/compaction.md">Compaction Reference</a>（自动压缩与分支摘要的实现细节）、<a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/sessions.md">Sessions and Context</a></li>
+    <li>「Lost in the Middle: How Language Models Use Long Contexts」（Liu et al., 2023）——长上下文中间信息利用率下降的实证</li>
+    <li>OWASP Top 10 for LLM Applications——LLM01 Prompt Injection：外部内容注入的攻防分类</li>
+    <li>同系列文章：<a href="https://lcz007-ai.github.io/pi-design-philosophy/">Pi 的设计哲学与技术实现</a> · <a href="https://lcz007-ai.github.io/agentic-security-audit-guide/">Agentic AI 攻击面与安全审计指南</a></li>
+  </ul>
+</section>
+
+<footer>
+  <p>上下文污染：成因识别与治理指南 · <a href="https://github.com/lcz007-ai/context-pollution-guide">GitHub 仓库</a> · 由 Pi 生成内容，人工审校发布</p>
+</footer>
+</main>
+
+<nav class="toc">
+  <div class="toc-title">目录</div>
+  <a href="#tldr">TL;DR</a>
+  <a href="#s1">01 · 什么是上下文污染</a>
+  <a href="#s2">02 · 六类污染源</a>
+  <a href="#s3">03 · 四个危害机制</a>
+  <a href="#s4">04 · 治理框架</a>
+  <a class="lvl2" href="#s4-1">4.1 会话隔离</a>
+  <a class="lvl2" href="#s4-2">4.2 主动丢弃</a>
+  <a class="lvl2" href="#s4-3">4.3 压缩与聚焦</a>
+  <a class="lvl2" href="#s4-4">4.4 稳定知识外置</a>
+  <a href="#s5">05 · 预防清单</a>
+  <a href="#s6">06 · 修复流程</a>
+  <a href="#s7">07 · Pi 实操速查</a>
+  <a href="#s8">08 · 常见误区</a>
+  <a href="#refs">附录 · 延伸阅读</a>
+</nav>
+
+</div>
+</body>
+</html>

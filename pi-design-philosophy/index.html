@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pi 的设计哲学，以及它背后的技术实现 —— 通俗版报告</title>
+<style>
+  :root{
+    --paper:#EEF1F2;      /* 冷蓝灰纸底 */
+    --card:#FFFFFF;       /* 卡纸白 */
+    --ink:#1B2733;        /* 深墨蓝正文 */
+    --ink-2:#4A5A66;      /* 次级文字 */
+    --green:#136A5F;      /* 深松绿：原则/结论 */
+    --green-wash:#E3EDEA;
+    --red:#A63D2F;        /* 印泥红：警示/不适合 */
+    --red-wash:#F4E6E2;
+    --line:#C9D0D2;
+    --term:#1B2733;       /* 终端块底色 */
+    --sans:"Source Han Sans SC","Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    --mono:ui-monospace,"Cascadia Code",Consolas,"JetBrains Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{
+    background:var(--paper);color:var(--ink);
+    font-family:var(--sans);font-size:16.5px;line-height:1.85;
+    -webkit-font-smoothing:antialiased;
+  }
+  .page{max-width:46rem;margin:0 auto;padding:2.5rem 1.25rem 5rem}
+
+  /* ── 档案头部 ─────────────────────────── */
+  .docket{
+    border:1.5px solid var(--ink);background:var(--card);
+    padding:1.6rem 1.75rem 1.5rem;position:relative;
+  }
+  .docket .meta{
+    font-family:var(--mono);font-size:.78rem;color:var(--ink-2);
+    display:flex;flex-wrap:wrap;gap:.35rem 1.4rem;margin-bottom:1.1rem;
+  }
+  .docket .meta b{color:var(--ink);font-weight:600}
+  .docket h1{font-size:1.62rem;line-height:1.45;font-weight:800;letter-spacing:.01em;max-width:26em}
+  .docket .sub{margin-top:.8rem;color:var(--ink-2);font-size:.95rem}
+  .docket .sub a{color:var(--green);text-underline-offset:3px}
+  .stamp{
+    position:absolute;top:1.3rem;right:1.4rem;
+    transform:rotate(-7deg);
+    border:2.5px solid var(--green);border-radius:8px;color:var(--green);
+    font-family:var(--mono);text-align:center;line-height:1.35;
+    padding:.45rem .8rem;font-size:.82rem;font-weight:700;
+    background:var(--green-wash);box-shadow:0 1px 0 rgba(27,39,51,.15);
+  }
+  .stamp small{display:block;font-weight:400;font-size:.68rem;letter-spacing:.14em}
+  @media (max-width:560px){
+    .stamp{position:static;display:inline-block;transform:rotate(-3deg);margin-bottom:1rem}
+  }
+
+  /* ── 检查清单（目录） ─────────────────────── */
+  nav.toc{
+    margin:1.4rem 0 0;border:1px solid var(--line);background:var(--card);
+    padding:1rem 1.4rem;
+  }
+  nav.toc .toc-title{font-weight:700;font-size:.92rem;margin-bottom:.55rem;color:var(--ink)}
+  nav.toc ol{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:.15rem 1.6rem}
+  @media (max-width:560px){nav.toc ol{grid-template-columns:1fr}}
+  nav.toc a{color:var(--ink);text-decoration:none;font-size:.92rem;display:block;padding:.12rem 0}
+  nav.toc a:hover{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+  nav.toc .no{font-family:var(--mono);color:var(--green);font-size:.8rem;margin-right:.5rem}
+
+  /* ── 正文区块 ─────────────────────────────── */
+  section{margin-top:3.4rem}
+  h2{
+    font-size:1.34rem;font-weight:800;line-height:1.5;
+    padding-left:.85em;border-left:5px solid var(--green);
+    margin-bottom:1.2rem;letter-spacing:.01em;
+  }
+  h3{font-size:1.08rem;font-weight:700;margin:1.8rem 0 .8rem}
+  p{margin:.85rem 0;max-width:42em}
+  strong{font-weight:700}
+  a{color:var(--green)}
+  hr{border:none;border-top:1px solid var(--line);margin:2.6rem 0}
+  ul,ol{padding-left:1.5em;max-width:42em}
+  li{margin:.4rem 0}
+  code{
+    font-family:var(--mono);font-size:.85em;
+    background:var(--card);border:1px solid var(--line);border-radius:4px;
+    padding:.08em .38em;white-space:nowrap;
+  }
+  .lede{color:var(--ink-2)}
+
+  /* 标签式小节：为什么 / 怎么做到 */
+  .step{margin:1.15rem 0}
+  .step .lbl{
+    display:inline-block;font-weight:700;font-size:.88rem;
+    color:var(--paper);background:var(--ink-2);
+    padding:.05em .6em;border-radius:3px;margin-right:.5em;
+  }
+  .step.how .lbl{background:var(--green)}
+  .step p{display:inline}
+
+  /* 门牌（原则编号） */
+  .door-head{display:flex;align-items:baseline;gap:.9rem;margin:0 0 .4rem}
+  .plate{
+    flex:none;font-family:var(--mono);font-weight:700;font-size:.95rem;
+    border:2px solid var(--ink);border-radius:6px;color:var(--ink);
+    padding:.18em .55em;background:var(--card);
+  }
+  .door-head h3{margin:0;font-size:1.14rem}
+  .door-sub{color:var(--ink-2);font-size:.93rem;margin:0 0 .4rem}
+
+  /* 结论/金句框 */
+  .learn{
+    border:1px solid var(--green);border-left-width:5px;border-radius:6px;
+    background:var(--green-wash);
+    padding:.9rem 1.15rem;margin:1.4rem 0;max-width:42em;
+  }
+  .learn .tag{font-weight:800;color:var(--green);margin-right:.4em}
+  .learn p{display:inline;margin:0}
+
+  /* 终端/代码示例块 */
+  .term{
+    background:var(--term);color:#DDE7E4;border-radius:8px;
+    font-family:var(--mono);font-size:.85rem;line-height:1.9;
+    padding:.9rem 1.2rem;margin:1.1rem 0;max-width:42em;overflow-x:auto;
+  }
+  .term .c{color:#7E93A3}
+  .term .bad{color:#E8A79A}
+
+  /* 引用原话/警示框 */
+  .truth{
+    border:1.5px solid var(--red);border-radius:8px;background:var(--red-wash);
+    padding:1.1rem 1.3rem;margin:1.2rem 0;max-width:42em;
+  }
+  .truth p{margin:.5rem 0}
+
+  /* 六条原则（圆圈编号） */
+  ol.principles{list-style:none;counter-reset:p;max-width:42em}
+  ol.principles li{
+    counter-increment:p;position:relative;padding-left:2.6rem;margin:1.1rem 0;
+  }
+  ol.principles li::before{
+    content:counter(p);
+    position:absolute;left:0;top:.15rem;
+    width:1.7rem;height:1.7rem;border:2px solid var(--green);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-weight:700;color:var(--green);font-size:.9rem;
+    background:var(--card);
+  }
+
+  /* 对照表 */
+  .gloss{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.93rem}
+  .gloss th{
+    text-align:left;font-family:var(--mono);font-weight:600;font-size:.78rem;
+    color:var(--ink-2);border-bottom:2px solid var(--ink);padding:.5rem .6rem;
+  }
+  .gloss td{border-bottom:1px solid var(--line);padding:.55rem .6rem;vertical-align:top}
+  .gloss tr:hover td{background:var(--card)}
+  .gloss td:first-child{white-space:nowrap;font-weight:700}
+  .gloss-wrap{overflow-x:auto}
+
+  /* 来源与页脚 */
+  .src{font-size:.9rem;color:var(--ink-2)}
+  .src li{margin:.3rem 0}
+  footer{
+    margin-top:4rem;padding-top:1.2rem;border-top:1px solid var(--line);
+    font-size:.82rem;color:var(--ink-2);font-family:var(--mono);
+    display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  }
+  ::selection{background:var(--green-wash)}
+  :focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:2px}
+  @media print{
+    body{background:#fff;font-size:12pt}
+    .page{max-width:none;padding:0}
+    nav.toc{display:none}
+    section{break-inside:avoid-page}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ═══ 档案头部 ═══ -->
+  <header class="docket">
+    <div class="meta">
+      <span>类型 <b>讲解 · 通俗版</b></span>
+      <span>调研日期 <b>2026-10-11</b></span>
+      <span>源码核对 <b>GitHub main @ <code style="border:none;background:none;color:var(--ink)">cdaf6c2</code></b></span>
+      <span>依据 <b>作者原博客 + 一手源码</b></span>
+    </div>
+    <h1>Pi 的设计哲学，<br>以及它背后的技术实现</h1>
+    <p class="sub">这份报告回答一个问题：<strong>Pi 为什么长成今天这个样子？</strong>上一份报告按“架构分层”讲源码；这一份反过来，按“设计原则”讲——每一原则先用大白话说清楚“为什么”，再用真实的技术细节说明“是怎么做到的”。技术细节均经过源码核对，哲学表述以作者 Mario Zechner 的原博客和 Armin Ronacher 的解读为据。</p>
+    <div class="stamp">通俗版<small>SOURCE-VERIFIED</small></div>
+    <nav class="toc">
+      <div class="toc-title">本章清单</div>
+      <ol>
+        <li><a href="#s0"><span class="no">0</span>先讲一个悖论</a></li>
+        <li><a href="#s1"><span class="no">1</span>原则一：上下文是稀缺资源</a></li>
+        <li><a href="#s2"><span class="no">2</span>原则二：内核越小越好</a></li>
+        <li><a href="#s3"><span class="no">3</span>原则三：状态放进文件</a></li>
+        <li><a href="#s4"><span class="no">4</span>原则四：一切可观测</a></li>
+        <li><a href="#s5"><span class="no">5</span>原则五：默认全开，安全交给环境</a></li>
+        <li><a href="#s6"><span class="no">6</span>原则六：不折腾——稳定+透明</a></li>
+        <li><a href="#s7"><span class="no">7</span>这些哲学怎么互相咬合</a></li>
+        <li><a href="#s8"><span class="no">8</span>一句话总结 + 适合不适合</a></li>
+        <li><a href="#src"><span class="no">A</span>附录：本报告依据</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <!-- ═══ 0 悖论 ═══ -->
+  <section id="s0">
+    <h2>0. 先讲一个悖论</h2>
+    <p>市面上所有 coding agent 都在“加功能”：子代理、计划模式、待办清单、权限弹窗、MCP、后台 shell……每一个都听起来很合理。</p>
+    <p>Pi 反着干：<strong>这些它一个都不内建</strong>。README 白纸黑字写着：</p>
+    <div class="term"><span class="bad">No MCP / No sub-agents / No plan mode / No built-in to-dos / No background bash</span></div>
+    <p>按常理这应该是一个残缺的工具。但它 12 个月拿了 <strong>95,000+ GitHub star</strong>，还成了 OpenClaw（那个爆火的个人助理 agent）的底座。</p>
+    <div class="learn"><span class="tag">原因就一句话</span><p><strong>它把“该由人控制的东西”还给了人。</strong>具体是哪几样东西？往下看。每一章 = 一条哲学原则 + 支撑它的技术。</p></div>
+  </section>
+
+  <!-- ═══ 1 原则一 ═══ -->
+  <section id="s1">
+    <div class="door-head"><span class="plate">P1</span><h3>原则一：上下文窗口是稀缺资源，一 token 都不许浪费</h3></div>
+    <div class="step"><span class="lbl">为什么</span><p>LLM 写代码的质量，很大程度上取决于“进入上下文窗口的内容是什么”。这就是所谓 context engineering。Pi 作者的核心抱怨是：其他 harness 会<strong>在你背后往上下文里塞东西</strong>，而且 UI 上根本看不到塞了什么。你以为是模型变笨了，其实是它被无关内容淹没了。</p></div>
+    <div class="step how"><span class="lbl">怎么做到</span><p><strong>① System prompt 小得离谱。</strong>Pi 的完整 system prompt + 4 个工具定义，加起来 <strong>不到 1000 token</strong>（作者实测；对比某些产品动辄几万 token）。核心内容就是一句“你是编程助手，有 read/bash/edit/write 四个工具”，再加几条使用准则。</p></div>
+    <p>敢这么做的前提是一个模型的判断：前沿模型都被 RL 海量训练过“如何当 coding agent”，不需要一万字的说明书它们也会用工具。这就像不能教会一个老司机倒车——你只需要告诉他“车在停车场”。</p>
+    <p><strong>② Prompt 不是一坨字符串，而是“带名字的积木”。</strong>这是 Pi 最精巧的上下文技术。看源码 <code>core/system-prompt.ts</code>：prompt 被拆成命名的 sections——</p>
+    <div class="term">preamble<span class="c">（你是谁）</span>
+tools<span class="c">（工具清单）</span>
+rules<span class="c">（使用规则）</span>
+skills<span class="c">（技能目录）</span>
+project_context<span class="c">（项目的 AGENTS.md）</span>
+cwd<span class="c">（工作目录）</span></div>
+    <p>这些 section 存进会话文件时不是全文覆盖，而是<strong>按名打补丁</strong>：改了个技能就在会话记录里追加一条“skills 这个 section 换成新内容”，其他 section 原封不动。好处有两个：</p>
+    <ul>
+      <li>会话可以精确重放出“当前这个 prompt 是怎么一步步变过来的”，没有任何隐藏状态；</li>
+      <li>对模型的 prompt cache 极其友好——只是换了 skills，那 tools、rules 这些没变的前缀就不会导致缓存失效，省钱、省时。</li>
+    </ul>
+    <p>源码里甚至有个专门函数 <code>diffSystemPromptSections()</code>，就是算“新旧 sections 差多少”来决定追加哪条补丁。</p>
+    <p><strong>③ “渐进式披露”：能力要先看看再考虑是否要搬进上下文。</strong>技能只把“我是谁、有什么用”写进 skill 描述进 prompt，完整的技能内容（可能是几千字）<strong>按需才由模型读文件加载</strong>。MCP 服务器会把整套工具描述（作者实测 21 个工具 ≈ 13.7k token）塞进每次会话；Pi 的做法是“提供一个 CLI 工具 + README”，模型需要时就去读 README，不需要就支付零 token。</p>
+    <div class="learn"><span class="tag">一句话</span><p><strong>Pi 把“进上下文”从 harness 的恩赐，变成了可以逐条审查的账单。</strong></p></div>
+  </section>
+
+  <!-- ═══ 2 原则二 ═══ -->
+  <section id="s2">
+    <div class="door-head"><span class="plate">P2</span><h3>原则二：内核越小越好，能力靠“组合”而不是“开发”</h3></div>
+    <div class="step"><span class="lbl">为什么</span><p>软件复杂度的代价是复利。“功能越多 → 上下文越长 → 行为越难预测 → 需要更多功能去打补丁”。Zechner 写 Pi 的理由之一就是被 Claude Code 的膨胀吓到——“一艘 80% 功能我用不上的宇宙飞船”。</p></div>
+    <div class="step how"><span class="lbl">怎么做到</span><p>Pi 的内核小到什么程度？配合上一份源码报告，可以这样理解整个仓库：</p></div>
+    <div class="term">pi-ai<span class="c">           —— 一个翻译官：把 40 多家供应商的 API 翻成同一种消息格式</span>
+pi-agent-core<span class="c">  —— 一个循环：发消息 → 收回复 → 执行工具 → 把结果再发回去</span>
+pi-tui<span class="c">           —— 一个不干扰你终端的界面库</span>
+pi-coding-agent<span class="c">—— 用前三样拼出来的 CLI 产品</span></div>
+    <p><code>pi-agent-core</code> 的 agent loop 源码只有 <strong>949 行</strong>。它真的就是：</p>
+    <div class="term"><span class="c">while 还有工具调用:</span>
+    执行工具，把结果拼进上下文
+    再问一次模型</div>
+    <p>没有子代理调度器、没有权限系统、没有待办状态机。<strong>harness 层面每少一个概念，上下文和行为就多一分可预测。</strong><strong>内核小，但下面的地基是稳的。</strong>源码里能看到大量“小而稳”的工程：</p>
+    <ul>
+      <li><code>compaction.ts</code> 里的 cut point 逻辑保证压缩上下文时<strong>永远不会把工具调用和它的返回结果切开</strong>（切开会导致模型报错）；</li>
+      <li><code>agent-loop.ts</code> 里有一个专门的防御：若模型输出被 token 上限截断（<code>stopReason: "length"</code>），那批工具调用<strong>一律不执行</strong>——因为半截 JSON 参数“也许能解析但肯定不完整”，执行了就是事故。</li>
+    </ul>
+    <p><strong>组合的接口足够友好，用户就真的会去组合。</strong>扩展就是 TypeScript 文件，放进 <code>~/.pi/agent/extensions/</code> 就生效，不需要编译（用 jiti 现场转译）。一个最小扩展十行代码：</p>
+    <div class="term">export default function (pi) {
+  pi.registerCommand(<span class="bad">"hello"</span>, {
+    handler: async (name, ctx) =&gt; ctx.ui.notify(<span class="bad">`Hello, ${name || "world"}!`</span>),
+  });
+}</div>
+    <p>Ronacher 的文章点破了一个别人没想到的点：<strong>Pi 的扩展能把状态持久化进会话树</strong>（通过 <code>custom</code> 节点），这意味着扩展可以有自己的记忆——“弄到一半的待办清单、审批状态、选过的分支”，重开会话都能恢复。只有注册工具的产品做不到这个。</p>
+    <div class="learn"><span class="tag">结果</span><p>生态里涌现出 sub-agents、plan mode、MCP 桥、git checkpoint 等扩展——<strong>那些主流产品内建的功能，在 Pi 里靠社区自己长了出来，而且每家长得还不一样。“没有”不是残缺，是把答案空间开放了。</strong></p></div>
+  </section>
+
+  <!-- ═══ 3 原则三 ═══ -->
+  <section id="s3">
+    <div class="door-head"><span class="plate">P3</span><h3>原则三：状态放进文件，不放进程内存</h3></div>
+    <div class="step"><span class="lbl">为什么</span><p>大型 harness 喜欢“替你管状态”：计划存在会话里、待办存在内部结构里、后台进程存在进程句柄里。听起来贴心，实际上：</p></div>
+    <ol>
+      <li>状态看不见（UI 上很难查）；</li>
+      <li>状态容易丢（上下文压缩后忘了、会话结束后蒸发）；</li>
+      <li>状态不可共享（不能 diff、不能进 git、不能两个人一起看）。</li>
+    </ol>
+    <div class="step how"><span class="lbl">怎么做到</span><p>Pi 对每一种“别人内建的状态”，都给了一个<strong>文件形态的替代</strong>：</p></div>
+    <div class="gloss-wrap">
+    <table class="gloss">
+      <thead><tr><th>别人内建</th><th>Pi 的答案</th><th>为什么更好</th></tr></thead>
+      <tbody>
+        <tr><td>Plan mode</td><td>写 <code>PLAN.md</code></td><td>能接着上次会话继续，能进版本库</td></tr>
+        <tr><td>内置 to-do</td><td>写 <code>TODO.md</code>（checkbox）</td><td>你能看、能改，模型也能读</td></tr>
+        <tr><td>Background bash</td><td>用 tmux</td><td>输出全部可见，你随时能 <code>tmux attach</code> 进去一起看</td></tr>
+        <tr><td>Sub-agent</td><td><code>pi --print</code> 让模型自己 spawn 自己</td><td>审查路径就是普通 bash，可观察</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>关键认知是：<strong>文件不会因为上下文压缩而失真</strong>。上下文压缩（compaction）丢信息是必然的——Pi 干脆不把“长期状态”放进上下文，让你用文件承载。</p>
+    <p>技术上 Pi 还把这条原则用到了极致——<strong>会话本身就是文件</strong>（JSONL），而且是<strong>一棵树</strong>：</p>
+    <div class="term">头部
+ └─ 用户说话 ─ 助手回答 ─ 工具结果 ─ 助手回答 ─ 当前分支
+                              └─<span class="c">（改了个念头的分支）</span>─ 用户说话 ─ 助手回答</div>
+    <p>这不是花哨设计。Ronacher 描述过一个真实场景：主力会话里模型卡住了，因为一个工具本身坏了。<strong>开个分支去修工具（不污染主上下文），修完跳回主干</strong>，Pi 还会自动把那条分支上“干了什么”写一份摘要带入主分支（<code>branch_summary</code>）。这在其他 harness 里要么做不了，要么要用子代理把过程藏起来。</p>
+    <p>另外有个很妙的小设计叫 <code>context_edit</code>：你可以让某条历史消息<strong>在“发给模型的上下文”里消失或被替换</strong>，但文件里那条记录原样保留，UI 显示、导出、计费都不变。这像 markdown 里的删除笔记：<strong>给模型的版本</strong>和<strong>给人看的版本</strong>可以不一样，两个都保真。</p>
+  </section>
+
+  <!-- ═══ 4 原则四 ═══ -->
+  <section id="s4">
+    <div class="door-head"><span class="plate">P4</span><h3>原则四：一切可观测，没有“黑箱”</h3></div>
+    <div class="truth"><p>Zechner 的原话：“我想要一个干净的、文档化的会话格式，可以自己写脚本处理；想检查和模型交互的每一个细节。基本上没有 harness 允许这些。”子代理在他眼里是“黑箱里的黑箱”——完全无法知道里面发生了什么。</p></div>
+    <div class="step how"><span class="lbl">怎么做到</span><p><strong>① 会话格式简单得可以直接用脚本读。</strong>每个 JSONL 行就是一个 JSON：</p></div>
+    <div class="term">{"type":"session","version":3,"id":"...","cwd":"/path/project"}
+{"type":"message","id":"a0b1c2d3","parentId":null,
+ "message":{"role":"user","content":"Hello","timestamp":1733234401000}}
+{"type":"message","id":"b2c3d4e5","parentId":"a0b1c2d3",
+ "message":{"role":"assistant","content":[...],"model":"claude-sonnet-4-5","usage":{...}}}
+{"type":"compaction","id":"f6g7h8i9","firstKeptEntryId":"c3d4e5f6","summary":"..."}</div>
+    <p>二十几行 Python 就能读完、统计、导出。<strong>所以会话可以变成数据集</strong>——作者自己就把工作会话发到 Hugging Face。</p>
+    <p><strong>② 一个内核，四种前端，都完整可观测。</strong>同一份会话、同一套事件流，四种模式共用：</p>
+    <div class="gloss-wrap">
+    <table class="gloss">
+      <thead><tr><th>模式</th><th>用法</th><th>谁用</th></tr></thead>
+      <tbody>
+        <tr><td>Interactive</td><td>终端 TUI</td><td>人</td></tr>
+        <tr><td>Print</td><td>一次性出答案</td><td>脚本、管道</td></tr>
+        <tr><td>JSON</td><td>把每个事件流成 JSONL</td><td>程序</td></tr>
+        <tr><td>RPC</td><td>常驻进程接 JSON 命令</td><td>IDE、别的语言</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>这件事的意义：<strong>你的 CI 任务、你的手机 UI、你的终端，看到的都是同一个 agent 的同种行为</strong>。第三方的 Emacs 客户端、macOS 客户端在 Pi 发布几个月内就有人做了起来。</p>
+    <p><strong>③ TUI 认真尊重终端本身。</strong>大部分 agent TUI 会“接管整个屏幕”——你失去了终端原生的滚动、搜索、复制。Pi 做了相反的事：<strong>不用全屏模式，就写在正常的滚动缓冲里</strong>，用差分渲染只重画变化的那几行，配合“同步输出”转义序列做到不闪烁。你依然能用终端的 <code>Ctrl+F</code>/选区/回滚。这件事上 Ronacher 的评价：“它不闪烁、不狂吃内存、不莫名其妙挂掉。”</p>
+    <p><strong>④ 事件语义诚实。</strong>有个容易踩坑但 Pi 明确文档化的点：<code>agent_end</code> 只表示“这一轮底层事件发完了”，之后 Pi 可能还会自动重试、压缩、跑排队消息。等你真正能放心的信号是 <code>agent_settled</code>。这种“老实把坑说出来”的风格贯穿全项目文档。</p>
+  </section>
+
+  <!-- ═══ 5 原则五 ═══ -->
+  <section id="s5">
+    <div class="door-head"><span class="plate">P5</span><h3>原则五：默认全开（YOLO），把安全交给环境而不是弹窗</h3></div>
+    <div class="step"><span class="lbl">为什么</span><p>主流产品用权限弹窗让人“确认每一条命令”。Zechner 的判断是：<strong>这只是 security theater（安全表演）</strong>。他的论证很短：</p></div>
+    <div class="truth"><p>一旦 agent 能读数据 + 能执行代码 + 能联网，数据就能被偷走。删掉弹窗不能解决这个，唯一真正的是环境隔离（容器、断网），而那样 agent 也基本没用了。</p></div>
+    <p>既然产品级的防御手段不存在，那弹窗的价值就只剩下“让你感觉安全”。所以 Pi 索性默认全部放权（YOLO 默认），把注意力放回<strong>真正的边界</strong>上。</p>
+    <div class="step how"><span class="lbl">怎么做到</span><p><strong>① 却也不是放任自流——有一个“project trust”机制。</strong>这是一个务实折中：</p></div>
+    <ul>
+      <li>项目目录里的 <code>.pi/extensions/</code>（可执行代码！）不会在你不知情时自动加载；</li>
+      <li>第一次进入一个有这些资源的项目时，Pi 会问你“trust 这个项目吗？”你的选择会存进 <code>~/.pi/agent/trust.json</code>；</li>
+      <li>只有授信后才加载项目的扩展、设置、技能。</li>
+    </ul>
+    <p>注意区分：它<strong>不是</strong>权限系统（不拦 bash 命令），它防的是<strong>“clone 一个陌生仓库 → 陌生仓库自己带来一堆可执行插件”</strong>这条非常现实的供应链风险。</p>
+    <p><strong>② 需要真隔离时，直接把整个 Pi 放进沙箱。</strong>官方文档列出三种模式：容器跑 Pi（最强的实际隔离）、Gondolin 扩展（Pi 本体和模型认证留在宿主机，但工具操作进 Linux micro-VM）、OpenShell 策略沙箱。同时整个仓库还有一条少见严格的供应链纪律：</p>
+    <ul>
+      <li>直依赖全部 pin 精确版本；</li>
+      <li><code>min-release-age=2</code>——<strong>新发布的依赖包必须存在满 2 天才允许安装</strong>（防住“刚发出来就被下架/有毒”的同日攻击窗口）；</li>
+      <li>安装时 <code>--ignore-scripts</code>，依赖的 install 脚本有显式白名单。</li>
+    </ul>
+    <div class="learn"><span class="tag">观察</span><p>一个“愿意任意执行任何命令”的工具反而做这么严的依赖审查——这本身就是在认真对待安全，而不是表演安全。</p></div>
+  </section>
+
+  <!-- ═══ 6 原则六 ═══ -->
+  <section id="s6">
+    <div class="door-head"><span class="plate">P6</span><h3>原则六：不折腾——稳定 + 透明</h3></div>
+    <div class="step"><span class="lbl">为什么</span><p>作者最恨的体验是：“每次 release，system prompt 和工具都变了，我的 workflow 就废了，模型的行为也悄悄变了。”这不是玄学，是真实损失：你花时间调试出来的使用技巧、依赖的某种工具行为，下一个版本没了。</p></div>
+    <div class="step how"><span class="lbl">怎么做到</span><p><strong>① 结构化、增量式的 prompt 更新机制</strong>（原则一讲过）在这里再次发挥作用：prompt 变化是<strong>显式的、按 section 命名的、会话里可查的</strong>——你能看到“这次会话和上次相比，正式改了哪些词”，而不是整个 prompt 悄悄被一个新魔法字符串覆盖。</p></div>
+    <p><strong>② Provider 层把商业世界的“野”收进一个固定的接口。</strong>40+ 家供应商，底层其实只是 4 种 API shape（OpenAI Completions / OpenAI Responses / Anthropic Messages / Google GenAI）。适配层处理具体怪癖（“Mistral 用 <code>max_tokens</code> 而 OpenAI 用 <code>max_completion_tokens</code>”、“Google 到现在也不支持工具调用流式响应”），上层永远只见同一套消息/事件/stopReason。这就是 Pi 能“一套工具走天下模型”的工程底座。</p>
+    <p><strong>③ 连中英跨供应商切换都有细节兜底</strong>：比如把 Anthropic 会话切到 OpenAI 时，thinking 痕迹会转成 <code>&lt;thinking&gt;</code> 文本块，“对话还能接着聊，虽然它不完美”，作者自己如实承认这是 best-effort tradeoff。</p>
+  </section>
+
+  <!-- ═══ 7 咬合 ═══ -->
+  <section id="s7">
+    <h2>7. 这些哲学怎么互相咬合</h2>
+    <p>六条原则不是并列的 slogans，它们像齿轮一样互相支撑：</p>
+    <div class="term">   <span class="bad">"上下文是稀缺的"</span>
+        │  <span class="c">↖ 命名 sections + 增量补丁 → 缓存友好 → 稳定可达（原则六）</span>
+        │
+        ▼
+<span class="bad">"内核必须极小"</span> ──→ 没地方塞隐藏状态 → 天然强制"一切可观测"（原则四）
+        │
+        ▼
+<span class="bad">"剩下的靠组合"</span> ──→ 扩展注册能力但状态存文件（原则三）
+        │
+        ▼
+<span class="bad">"权限放环境"</span> ──→ 内核没有必要长权限系统 → 内核更小（回到原则二）</div>
+    <div class="learn"><span class="tag">最妙的是闭环</span><p><strong>每一原则的“不做”都在给另一原则的“做”省空间。</strong>内核拒绝长功能，于是上下文省了；状态不进进程，于是上下文又省了；权限不放内核，于是内核又小了。</p></div>
+  </section>
+
+  <!-- ═══ 8 总结 ═══ -->
+  <section id="s8">
+    <h2>8. 一句话总结 + 适合不适合</h2>
+    <div class="learn"><span class="tag">Pi 的哲学一句话</span><p><strong>一个诚实的、极小的内核，把“控制模型看到什么”和“控制工作流怎么走”这两件事，真正还给用户。</strong></p></div>
+    <h3>适合你，如果：</h3>
+    <ol class="principles">
+      <li>你想搞清楚模型的上下文里到底进了哪些东西（做 prompt 调优、做研究、做评测）；</li>
+      <li>你会自己写点脚本/扩展，想按自己的习惯定制 agent 而不是等下一个版本加功能；</li>
+      <li>你看不惯动辄几万 token 的 system prompt 和权限弹窗。</li>
+    </ol>
+    <div class="truth">
+      <p><strong>可能不适合，如果：</strong></p>
+      <p>— 你想要开箱即用、带权限弹窗的团队管理工具；</p>
+      <p>— 你要一个“自带完整工作流”的产品而不愿自己搭；</p>
+      <p>— （durable 版本虽在开发中但仍是 experimental，服务化场景需谨慎评估）。</p>
+    </div>
+  </section>
+
+  <!-- ═══ 附录 ═══ -->
+  <section id="src">
+    <h2>附录：本报告依据</h2>
+    <h3>哲学来源（一手）</h3>
+    <ul class="src">
+      <li>Mario Zechner, <em>What I learned building an opinionated and minimal coding agent</em>, 2025-11-30 — <a href="https://mariozechner.at/posts/2025-11-30-pi-coding-agent/">mariozechner.at/posts/2025-11-30-pi-coding-agent</a></li>
+      <li>Armin Ronacher, <em>Pi: The Minimal Agent Within OpenClaw</em>, 2026-01-31 — <a href="https://lucumr.pocoo.org/2026/1/31/pi/">lucumr.pocoo.org/2026/1/31/pi</a></li>
+      <li>Pi 官网 / 官方文档 — <a href="https://pi.dev/docs/latest">pi.dev/docs/latest</a></li>
+    </ul>
+    <h3>技术来源（一手源码，commit <code>cdaf6c2</code>）</h3>
+    <ul class="src">
+      <li>Agent loop: <code>packages/agent/src/agent-loop.ts</code></li>
+      <li>System prompt sections: <code>packages/coding-agent/src/core/system-prompt.ts</code></li>
+      <li>Session 树与 context_edit: <code>packages/coding-agent/src/core/session-manager.ts</code></li>
+      <li>Compaction: <code>packages/coding-agent/src/core/compaction/compaction.ts</code></li>
+      <li>Extension 加载: <code>packages/coding-agent/src/core/extensions/loader.ts</code></li>
+      <li>Trust: <code>packages/coding-agent/src/core/trust-manager.ts</code>, <code>docs/security.md</code></li>
+      <li>供应链: 仓库根 <code>README.md</code>（Supply-chain hardening 一节）</li>
+      <li>深潜解读（二手，含 HN 多方观点）: <a href="https://www.developersdigest.tech/blog/pi-deep-dive-agent-toolkit-architecture">developersdigest.tech/blog/pi-deep-dive-agent-toolkit-architecture</a></li>
+    </ul>
+    <p class="lede">关联报告：本会话上一份深度源码调研报告《Pi-Harness 技术细节》（2026-10-11）。</p>
+  </section>
+
+  <footer>
+    <span>2026-10-11 · 源码核对 cdaf6c2 · 2026-11-04 发布</span>
+    <span>Pi 设计哲学 · 通俗版</span>
+  </footer>
+</div>
+</body>
+</html>

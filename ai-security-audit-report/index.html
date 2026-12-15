@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 安全审计职业方向深度调研报告</title>
+<meta name="description" content="AI 安全审计职业方向深度调研：概念界定、技能全景、国内合规环境、五大方向、机会与风险、学习路径与晋升规划。调研截至 2026-11-01。">
+<style>
+  :root{
+    --ink:#182A45;        /* 主深色：藏蓝 */
+    --ink-2:#2C4162;
+    --accent:#0E7490;     /* 青：强调 */
+    --accent-soft:#E6F4F6;
+    --amber:#B45309;      /* 琥珀：风险/警示 */
+    --amber-soft:#FDF3E7;
+    --paper:#FFFFFF;
+    --bg:#F4F6F9;
+    --line:#DDE4EE;
+    --muted:#5B6B84;
+    --code-bg:#EEF2F8;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC","Source Han Sans SC",sans-serif;
+    font-size:16px;
+    line-height:1.85;
+  }
+
+  /* ===== 布局 ===== */
+  .layout{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1280px;margin:0 auto}
+  main{min-width:0;background:var(--paper);padding:0 56px 80px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+
+  /* ===== Hero 封面 ===== */
+  header.hero{
+    background:linear-gradient(150deg,#101F38 0%,#182A45 55%,#123A4E 100%);
+    color:#fff;
+    padding:72px 56px 56px;
+    border-bottom:4px solid var(--accent);
+  }
+  .hero .kicker{
+    display:inline-block;
+    font-size:12px;letter-spacing:.35em;
+    color:#7DD3E0;text-transform:uppercase;
+    border:1px solid rgba(125,211,224,.45);
+    padding:4px 14px;border-radius:999px;margin-bottom:22px;
+  }
+  .hero h1{font-size:34px;line-height:1.35;margin:0 0 14px;font-weight:800;letter-spacing:.02em}
+  .hero .sub{color:#B9C6DA;font-size:14.5px;max-width:760px}
+  .hero .meta{
+    display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:26px;
+    font-size:13px;color:#9FB0C8;
+  }
+  .hero .meta b{color:#DDE8F5;font-weight:600}
+  .hero .meta span{white-space:nowrap}
+
+  /* ===== 侧边目录 ===== */
+  nav.toc{
+    position:sticky;top:0;align-self:start;
+    max-height:100vh;overflow:auto;
+    padding:34px 22px 40px 28px;
+    font-size:13.5px;
+  }
+  .toc .toc-title{font-size:12px;letter-spacing:.25em;color:var(--muted);margin-bottom:14px;font-weight:700}
+  .toc a{display:block;color:var(--ink-2);text-decoration:none;padding:5px 10px;border-radius:6px;border-left:2px solid transparent;transition:.15s}
+  .toc a:hover{background:var(--accent-soft);color:var(--accent)}
+  .toc a.lvl1{font-weight:700;margin-top:8px}
+  .toc a.lvl2{padding-left:24px;color:var(--muted);font-weight:400}
+  .toc a.active{border-left-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+
+  /* 移动端目录 */
+  .toc-mobile{display:none}
+
+  /* ===== 正文排版 ===== */
+  section{padding-top:44px}
+  h2{
+    font-size:24px;font-weight:800;letter-spacing:.01em;
+    margin:0 0 24px;padding:10px 18px;
+    border-left:6px solid var(--accent);
+    background:linear-gradient(90deg,var(--accent-soft),transparent 70%);
+    border-radius:0 8px 8px 0;
+    scroll-margin-top:24px;
+  }
+  h3{font-size:18.5px;font-weight:700;margin:38px 0 14px;color:var(--ink);scroll-margin-top:24px}
+  h3::before{content:"";display:inline-block;width:9px;height:9px;background:var(--accent);border-radius:2px;margin-right:10px;transform:rotate(45deg);vertical-align:2px}
+  p{margin:12px 0}
+  a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(14,116,144,.35)}
+  a:hover{border-bottom-color:var(--accent)}
+  strong{color:var(--ink);font-weight:700}
+  hr{border:none;border-top:1px solid var(--line);margin:36px 0}
+
+  blockquote{
+    margin:18px 0;padding:14px 20px;
+    background:var(--code-bg);border-left:4px solid var(--ink-2);
+    border-radius:0 8px 8px 0;color:var(--ink-2);font-size:14.5px;
+  }
+  blockquote p{margin:0}
+
+  code{
+    font-family:Consolas,"Cascadia Mono","JetBrains Mono",monospace;
+    background:var(--code-bg);padding:1px 6px;border-radius:5px;font-size:.88em;color:#0B4F63;
+  }
+
+  ol,ul{padding-left:1.5em}
+  li{margin:7px 0}
+  li::marker{color:var(--accent);font-weight:700}
+
+  /* 摘要结论卡 */
+  .summary ol{list-style:none;padding:0;counter-reset:s;margin:20px 0}
+  .summary li{
+    counter-increment:s;position:relative;
+    background:#FAFBFD;border:1px solid var(--line);border-radius:10px;
+    padding:16px 20px 16px 62px;margin:12px 0;
+  }
+  .summary li::before{
+    content:counter(s);
+    position:absolute;left:16px;top:14px;
+    width:32px;height:32px;border-radius:9px;
+    background:var(--ink);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:15px;
+  }
+
+  /* 表格 */
+  .table-wrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 3px rgba(24,42,69,.06)}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.65;min-width:560px}
+  thead th{
+    background:var(--ink);color:#EAF1F9;text-align:left;
+    padding:10px 14px;font-weight:700;white-space:nowrap;font-size:13.5px;letter-spacing:.03em;
+  }
+  tbody td{padding:10px 14px;border-top:1px solid var(--line);vertical-align:top}
+  tbody tr:nth-child(even){background:#F8FAFC}
+  tbody tr:hover{background:var(--accent-soft)}
+  td .stars{color:var(--amber);letter-spacing:1px;white-space:nowrap}
+
+  /* 五大方向表：方向名加粗强调 */
+  td.dir{font-weight:700;color:var(--accent)}
+
+  /* 清单（90天） */
+  ul.checklist{list-style:none;padding:0;margin:18px 0}
+  ul.checklist li{
+    display:flex;gap:12px;align-items:flex-start;
+    background:#FAFBFD;border:1px solid var(--line);border-radius:10px;
+    padding:14px 18px;margin:10px 0;
+  }
+  ul.checklist input[type=checkbox]{
+    width:19px;height:19px;margin-top:5px;flex:none;accent-color:var(--accent);cursor:pointer;
+  }
+  ul.checklist li.done label span{color:var(--muted);text-decoration:line-through}
+
+  /* 来源列表 */
+  .src h3{margin-top:34px}
+  .src-badge{
+    display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.06em;
+    padding:2px 10px;border-radius:999px;margin-right:8px;vertical-align:1px;
+  }
+  .src-a{background:#E5F3EC;color:#0B6E4F}
+  .src-b{background:#E8EFF9;color:#1D4F91}
+  .src-c{background:#F4EFE7;color:#8A5A0B}
+  ul.src-list{list-style:none;padding:0}
+  ul.src-list li{padding:8px 0 8px 2px;border-bottom:1px dashed var(--line);margin:0;font-size:14.5px}
+  ul.src-list li:last-child{border-bottom:none}
+  ul.src-list .note{color:var(--muted);font-size:13px}
+
+  .disclaimer{
+    margin-top:40px;padding:18px 22px;
+    background:var(--amber-soft);border:1px solid #EAD3B4;border-radius:10px;
+    font-size:14px;color:#7A4A10;
+  }
+  .disclaimer ul{margin:8px 0 0;padding-left:1.4em}
+  .disclaimer li{margin:5px 0}
+
+  footer.page-foot{
+    text-align:center;color:var(--muted);font-size:12.5px;
+    padding:28px 0 0;border-top:1px solid var(--line);margin-top:48px;
+  }
+
+  /* 返回顶部 */
+  #toTop{
+    position:fixed;right:26px;bottom:26px;width:44px;height:44px;border-radius:50%;
+    background:var(--ink);color:#fff;border:none;cursor:pointer;font-size:18px;
+    opacity:0;pointer-events:none;transition:.25s;box-shadow:0 4px 14px rgba(24,42,69,.3);
+  }
+  #toTop.show{opacity:1;pointer-events:auto}
+  #toTop:hover{background:var(--accent)}
+
+  /* ===== 响应式 ===== */
+  @media (max-width:1080px){
+    .layout{grid-template-columns:1fr}
+    nav.toc{display:none}
+    .toc-mobile{display:block;margin:26px 0 0}
+    .toc-mobile summary{
+      cursor:pointer;font-weight:700;color:var(--accent);
+      background:var(--accent-soft);padding:10px 18px;border-radius:8px;list-style:none;
+    }
+    .toc-mobile summary::-webkit-details-marker{display:none}
+    .toc-mobile summary::before{content:"☰ ";letter-spacing:2px}
+    .toc-mobile nav{margin-top:14px;border:1px solid var(--line);border-radius:8px;padding:14px 18px;background:#fff}
+    main{padding:0 26px 60px}
+    header.hero{padding:48px 26px 40px}
+    .hero h1{font-size:26px}
+  }
+  @media (max-width:560px){
+    main{padding:0 16px 48px}
+    h2{font-size:20px;padding:8px 14px}
+  }
+
+  /* ===== 打印 ===== */
+  @media print{
+    body{background:#fff;font-size:12.5px}
+    .layout{display:block;max-width:none}
+    nav.toc,#toTop,.toc-mobile{display:none!important}
+    main{border:none;padding:0}
+    header.hero{background:var(--ink)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:32px;border-radius:0}
+    .table-wrap{overflow:visible;box-shadow:none;break-inside:avoid}
+    table{min-width:0;font-size:11px}
+    section{padding-top:20px}
+    a{color:inherit;border:none}
+    ul.checklist li,.summary li{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ======== 侧边目录 ======== -->
+  <nav class="toc" aria-label="目录">
+    <div class="toc-title">目 录</div>
+    <a class="lvl1" href="#summary">摘要（先读结论）</a>
+    <a class="lvl1" href="#ch1">一、什么是 AI 安全审计</a>
+    <a class="lvl2" href="#ch1-frameworks">全球权威框架地图</a>
+    <a class="lvl1" href="#ch2">二、技能全景</a>
+    <a class="lvl2" href="#ch2-attack">2.1 攻击面知识</a>
+    <a class="lvl2" href="#ch2-method">2.2 方法论与治理</a>
+    <a class="lvl2" href="#ch2-tools">2.3 工具链</a>
+    <a class="lvl2" href="#ch2-jd">2.4 招聘 JD 实证</a>
+    <a class="lvl1" href="#ch3">三、国内大环境</a>
+    <a class="lvl2" href="#ch3-law">3.1 法规时间线</a>
+    <a class="lvl2" href="#ch3-filing">3.2 备案与评估</a>
+    <a class="lvl2" href="#ch3-industry">3.3 产业格局</a>
+    <a class="lvl2" href="#ch3-talent">3.4 人才市场数据</a>
+    <a class="lvl1" href="#ch4">四、五个具体从业方向</a>
+    <a class="lvl1" href="#ch5">五、机会与风险</a>
+    <a class="lvl1" href="#ch6">六、学习路径 0→24 个月</a>
+    <a class="lvl2" href="#ch6-cert">认证路线图</a>
+    <a class="lvl1" href="#ch7">七、晋升规划</a>
+    <a class="lvl1" href="#ch8">八、90 天启动清单</a>
+    <a class="lvl1" href="#ch9">九、信息来源与可信度分层</a>
+  </nav>
+
+  <main>
+    <!-- ======== 封面 ======== -->
+    <header class="hero">
+      <span class="kicker">Career Research Report</span>
+      <h1>AI 安全审计职业方向<br>深度调研报告</h1>
+      <p class="sub">方法：官方框架文档 + 法规标准 + 头部厂商招聘 JD + 行业报告 + 社区论坛，交叉验证</p>
+      <div class="meta">
+        <span>📅 调研日期 <b>2026-11-01</b></span>
+        <span>🧭 来源分级 <b>A 官方 / B 一线社区 / C 教程站</b></span>
+        <span>📘 标尺 <b>OWASP · MITRE ATLAS · NIST · ISO 42001 · GB/T 45654</b></span>
+      </div>
+    </header>
+
+    <!-- ======== 摘要 ======== -->
+    <section class="summary" id="summary">
+      <h2>摘要（先读结论）</h2>
+      <ol>
+        <li><strong>AI 安全审计正在从“传统安全的分支”变成独立职业</strong>。全球已有清晰的知识框架（OWASP LLM Top 10 2025、MITRE ATLAS、NIST AI RMF、ISO/IEC 42001），国内有全球首个可操作的安全评估标准（GB/T 45654—2025）。</li>
+        <li><strong>国内最大驱动力是合规</strong>：生成式 AI 服务备案制度催生了“安全自评估”刚需。截至 2026-08-31 累计 <strong>1112 款</strong>大模型备案、731 款应用登记，每款都要提交《安全自评估报告》，且模型升级、内容安全需动态复评——这是可持续的就业底盘。</li>
+        <li><strong>技能 = 三根支柱</strong>：传统安全攻防（Web/网络/渗透）＋ AI/大模型原理（Transformer、训练链路、RAG、Agent）＋ 治理审计（标准框架、评估方法论、报告写作）。缺任何一根都做不深。</li>
+        <li><strong>就业与薪资</strong>：大厂（腾讯朱雀、字节、小米、华为）、安全厂商（奇安信、绿盟）、评测机构（信通院、测评中心）全线扩招；社招薪资样本：大模型安全专家 30–60K×16 薪（杭州），总监级月薪 10–20 万；校招（绿盟）14–35 万年薪。AI 安全岗溢价明显高于普通安全岗。</li>
+        <li><strong>机会远大于风险，但技术半衰期短</strong>：政策红利（网安法 2026 修订写入 AI 条款、人工智能法在立法进程中）与人才缺口（人社部口径全国 AI 人才缺口超 500 万）共振；风险集中在标准演进快、岗位定义模糊、评估方法论尚不成熟。</li>
+        <li><strong>最快切入路径</strong>：传统安全/开发背景转行最快——先补 LLM 攻击面，再考国内 CISP-AISS/AISA（国家级认证，2026 年新推出，红利期），对标国际 OSAI / ISACA AAIA。</li>
+      </ol>
+    </section>
+
+    <!-- ======== 一 ======== -->
+    <section id="ch1">
+      <h2>一、什么是 AI 安全审计：概念界定</h2>
+      <p>「AI 安全审计」在国内语境下实际是三个层次的集合，招聘市场混用但分工清晰：</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>层次</th><th>英文对应</th><th>核心工作</th><th>典型雇主</th></tr></thead>
+          <tbody>
+            <tr><td><strong>模型安全评测</strong></td><td>Model Safety Evaluation / AI Red Teaming</td><td>越狱、提示注入、生成内容安全、语料安全抽检</td><td>大厂实验室、评测机构</td></tr>
+            <tr><td><strong>AI 应用安全审计</strong></td><td>AI AppSec / LLM App Audit</td><td>应用层漏洞（RAG、Agent 权限、供应链）、渗透测试</td><td>安全厂商、企业安全部</td></tr>
+            <tr><td><strong>AI 治理体系审计</strong></td><td>AI GRC / AI Management System Audit</td><td>ISO 42001、NIST AI RMF 落地、备案合规、审计报告</td><td>咨询、四大、企业合规部</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>与传统安全审计的本质区别</strong>：传统审计审“确定性系统”（代码、配置、权限），AI 审计审“概率性系统”——模型行为不可穷举，评估必须依赖<strong>抽样统计 + 对抗性测试 + 持续监控</strong>。这也是 GB/T 45654 规定“语料抽检 ≥4000 条、合格率 ≥96%”这种量化指标的原因。</p>
+
+      <h3 id="ch1-frameworks">全球权威框架地图（审计师的“标尺”）</h3>
+      <p><strong>A. OWASP Top 10 for LLM Applications 2025</strong>（官方项目，全球事实标准，中文已有翻译；注：OWASP 已于 2026-08 发布 2026 版，「过度代理」「无界消耗」排名显著上升，本报告以 2025 版为分析基准）： </p>
+      <ol>
+        <li><strong>LLM01 提示注入（Prompt Injection）</strong>——直接/间接注入，当前最高危</li>
+        <li><strong>LLM02 敏感信息泄露</strong>——2025 版从第 6 位跃升至第 2 位</li>
+        <li><strong>LLM03 供应链风险</strong>——第三方模型/数据集/插件</li>
+        <li><strong>LLM04 数据与模型投毒</strong>——预训练、微调、嵌入阶段投毒</li>
+        <li><strong>LLM05 不当输出处理</strong>——输出未校验导致 XSS/SSRF/RCE</li>
+        <li><strong>LLM06 过度代理（Excessive Agency）</strong>——Agent 权限过大</li>
+        <li><strong>LLM07 系统提示词泄露</strong>——2025 新增</li>
+        <li><strong>LLM08 向量与嵌入弱点</strong>——RAG 架构专有，2025 新增</li>
+        <li><strong>LLM09 误导信息（Misinformation）</strong>——幻觉与错误信息</li>
+        <li><strong>LLM10 无界消耗（Unbounded Consumption）</strong>——资源滥用与 DoS</li>
+      </ol>
+      <p><strong>B. MITRE ATLAS</strong>：对标 ATT&amp;CK 的 AI 对抗性威胁矩阵，把 AI 攻击拆成战术/技术条目，红队报告用它对齐。</p>
+      <p><strong>C. NIST AI RMF 1.0</strong>：Govern（治理）→ Map（映射风险）→ Measure（度量）→ Manage（管理）四功能，是审计治理层的国际语言；配套 Playbook 可直接当审计检查表。</p>
+      <p><strong>D. ISO/IEC 42001:2023</strong>：全球首个可认证的 AI 管理体系标准，对应 Lead Auditor（主任审核员）认证，做企业 AI 体系审计的敲门砖。</p>
+      <p><strong>E. 国内对标：GB/T 45654—2025《网络安全技术 生成式人工智能服务安全基本要求》</strong>（2025-11-01 实施）：从语料安全、模型安全、安全措施到安全评估全链条量化要求，是备案评估的“考试大纲”。</p>
+      <p><strong>F. OWASP Agentic Security Initiative（ASI）</strong>：面向智能体时代的新攻击面（目标劫持、工具滥用、权限越权、记忆污染、级联故障），2026 年已进入金融场景实战。</p>
+    </section>
+
+    <!-- ======== 二 ======== -->
+    <section id="ch2">
+      <h2>二、技能全景：权威框架 + 招聘 JD 交叉提炼</h2>
+
+      <h3 id="ch2-attack">2.1 攻击面知识（要审计的对象）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>模块</th><th>具体内容</th><th>对应框架</th></tr></thead>
+          <tbody>
+            <tr><td><strong>提示层</strong></td><td>直接/间接注入、越狱（GCG、多轮诱导、角色扮演）、系统提示词窃取</td><td>OWASP LLM01/07</td></tr>
+            <tr><td><strong>数据层</strong></td><td>训练/微调投毒、语料安全（违法不良/侵权/个人信息）、向量库投毒</td><td>LLM04/08、GB/T 45654 第5章</td></tr>
+            <tr><td><strong>模型层</strong></td><td>对抗样本、模型窃取、后门、幻觉与误导</td><td>ATLAS ML 类技术</td></tr>
+            <tr><td><strong>应用层</strong></td><td>输出处理（XSS/SSRF）、RAG 数据泄漏、插件与工具调用安全、权限模型</td><td>LLM02/05/06</td></tr>
+            <tr><td><strong>供应链</strong></td><td>开源模型/数据集/框架（PyTorch、vLLM、LangChain 组件）投毒与 0day</td><td>LLM03</td></tr>
+            <tr><td><strong>基础设施</strong></td><td>训练集群、推理服务（vLLM/TGI）、MCP 生态、向量数据库暴露面</td><td>ATLAS、腾讯 A.I.G 扫描范畴</td></tr>
+            <tr><td><strong>智能体</strong></td><td>目标劫持、记忆污染、跨 Agent 级联故障、过度代理</td><td>OWASP ASI</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="ch2-method">2.2 方法论与治理技能</h3>
+      <ul>
+        <li><strong>红队方法论</strong>：微软 AI Red Team 公开实践（AI 红队 = 安全测试 + 负责 AI 测试的双轨制）、OpenAI/Anthropic 红队报告研读、对抗测试用例设计（GB/T 45654 要求建设「生成内容测试题库、拒答测试题库、关键词库」）。</li>
+        <li><strong>评估方法论</strong>：抽样统计（人工抽检 + 技术抽检双轨）、基准测试（Benchmark）、自动化回归评估管道——这是国内备案评估的日常工作形态。</li>
+        <li><strong>治理框架</strong>：NIST AI RMF 四功能、ISO 42001 条款、国内「办法 + 标准 + 备案」三层合规体系；审计报告写作（GB/T 45654 规定评估报告须法定代表人、网络安全负责人、法务负责人三签——审计师要懂如何组织证据链）。</li>
+        <li><strong>软技能</strong>：报告写作、与算法/法务/业务三方沟通（AI 审计 70% 工作量在沟通证据与推动整改）、英文文献阅读（前沿攻击技术首发在 arXiv/顶会）。</li>
+      </ul>
+
+      <h3 id="ch2-tools">2.3 工具链（实际工作中高频）</h3>
+      <ul>
+        <li>自动化红队：微软 <strong>PyRIT</strong>、<strong>Garak</strong>、Promptfoo、DeepTeam、腾讯朱雀开源的 <strong>AI-Infra-Guard (A.I.G)</strong>、SecBench 评测套件、复旦 JADE、蚂蚁蚁鉴。</li>
+        <li>传统安全工具必须保持熟练：Burp Suite、Nmap、代理抓包（测 RAG/API 流量）、K8s/云安全审计。</li>
+        <li>自研能力是分水岭：大厂 JD 普遍要求「能写自动化评估脚本」，Python 是硬通货（PyTorch + 常用 LLM API）。</li>
+      </ul>
+
+      <h3 id="ch2-jd">2.4 招聘 JD 实证（2025–2026 真实岗位要求共性）</h3>
+      <ul>
+        <li><strong>腾讯·大模型安全高级工程师</strong>：硕博、5 年以上内容安全/AI 安全/风控策略经验。</li>
+        <li><strong>字节·大模型智能体安全研究员</strong>：智能体风险建模（Prompt 注入、工具调用、插件集成、多步工作流编排）。</li>
+        <li><strong>小米·大模型安全研究员（MiMo）</strong>：硕博、CTF/漏洞挖掘实战、熟悉训练全链路（预训练/SFT/RLHF）、系统编程（C）。</li>
+        <li><strong>华为云·安全工程师</strong>：AI 安全测试与 Agent 攻防测试能力建设经验、「跟踪国内外安全隐私和 AI 安全合规标准」。</li>
+        <li><strong>共性结论</strong>：①学历门槛硕士为主（校招硬门槛）；②「AI+安全」双技能是普遍要求（不是二选一）；③CTF/SRC/开源是简历通行证；④合规知识（备案、国标）在国产大厂是加分项、在金融/政企是必选项。</li>
+      </ul>
+    </section>
+
+    <!-- ======== 三 ======== -->
+    <section id="ch3">
+      <h2>三、国内大环境：合规驱动的结构性机会</h2>
+
+      <h3 id="ch3-law">3.1 法规时间线（审计师的“饭碗来源”）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>时间</th><th>事件</th><th>对职业的影响</th></tr></thead>
+          <tbody>
+            <tr><td><strong>2023-08-15</strong></td><td>《生成式人工智能服务管理暂行办法》施行</td><td>确立“备案+安全评估”制度，第一批岗位诞生</td></tr>
+            <tr><td><strong>2024-03</strong></td><td>TC260-003《生成式AI服务安全基本要求》发布</td><td>全球首个可操作评估标准，评估方法论成型</td></tr>
+            <tr><td><strong>2025-11-01</strong></td><td>国标 <strong>GB/T 45654—2025</strong> 实施</td><td>备案评估的正式“考试大纲”</td></tr>
+            <tr><td><strong>2026-01-01</strong></td><td>《网络安全法》修订施行</td><td>新增 AI 安全治理条款，写入基础法律</td></tr>
+            <tr><td><strong>2026-09</strong></td><td>最高法《涉人工智能纠纷案件意见》</td><td>AI 司法裁判规则落地，合规证据需求增加</td></tr>
+            <tr><td><strong>立法进程中</strong></td><td>《人工智能法》列入全国人大常委会预备审议项目</td><td>预计数年内出台，将再造一波合规刚需</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="ch3-filing">3.2 备案与评估：确定性的市场需求</h3>
+      <ul>
+        <li>网信办公告：截至 2026-08-31 累计 <strong>1112 款</strong>生成式 AI 服务备案、<strong>731 款</strong>应用登记；仅 2026 年 7–8 月就新增 124 款备案、133 款登记（5–8 月月均新增约 60 款，加速明显）。<strong>每一款都要提交《安全自评估报告》</strong>，材料含语料标注规则、关键词拦截列表、评估测试题集等；模型升级后需重新评估。</li>
+        <li>GB/T 45654 的量化评估要求（这是 AI 安全审计师的日常作业）：
+          <ul>
+            <li>语料安全：人工抽检随机抽取 <strong>≥4000 条</strong>，合格率 ≥96%；关键词/分类模型技术抽检抽取总量 <strong>≥10%</strong>，合格率 ≥98%；</li>
+            <li>生成内容安全：从测试题库随机抽取 <strong>≥1000 条</strong>，合格率 ≥90%；</li>
+            <li>评估报告：法定代表人、网络安全负责人、法务负责人三人签字，结论分符合/不符合/不适用，需证据链支撑。</li>
+          </ul>
+        </li>
+        <li>结论：这套体系把「大模型安全评估」变成了<strong>可外包、可持续、可计价</strong>的服务业态（可自评或委托第三方），是安全厂商与咨询机构的新业务线。</li>
+      </ul>
+
+      <h3 id="ch3-industry">3.3 产业格局：谁在招人、谁在卖服务</h3>
+      <ul>
+        <li><strong>大厂实验室</strong>：腾讯朱雀实验室（2019 年成立，AI-Infra-Guard/A.I.G 开源、SecBench 评测、扫描 MCP 生态发现 4000+ 风险）、字节（大模型智能体安全研究）、阿里 AAIG、小米 MiMo、华为云安全。</li>
+        <li><strong>安全厂商</strong>：奇安信（大模型卫士、QAX-GPT；入选 Gartner AI 安全测试代表供应商；首批获国家级 AI 安全服务资质）、绿盟（AI-SCAN 大模型安全评估系统、NSFGPT）、安恒、长亭、启明星辰等全线布局——评估服务是这些厂商的新增长曲线。</li>
+        <li><strong>高校/评测机构</strong>：复旦白泽 JADE（中文安全评测数据集 GitHub Star 同类第一，落地通义/文心）、清华、信通院、中国信息安全测评中心、上海人工智能实验室。</li>
+        <li><strong>金融/政企甲方</strong>：泰康保险等已设 AI 安全工程师校招岗；银行保险业受最高法意见与行业监管双重驱动，AI 合规审计需求确定。</li>
+      </ul>
+
+      <h3 id="ch3-talent">3.4 人才市场数据（多源交叉）</h3>
+      <ul>
+        <li>ISC2 2024 年研究：全球网安人才缺口 <strong>480 万</strong>（同比 +19%）；2025 年研究转向技能缺口口径——90% 的组织报告存在技能短缺，AI/ML 为第一大缺口技能。全国 792 所高校开设网安专业，<strong>65.9% 已在 2025 年新增 AI 安全课程</strong>（同比 +15 个百分点）——教育端在快速追赶，意味着 2–3 年后竞争会加剧，当下是窗口期。</li>
+        <li>人社部/人民日报口径：我国 AI 人才缺口超 <strong>500 万</strong>，供求比约 1:10；麦肯锡预测 2030 年中国 AI 人才需求 600 万、缺口 400 万。AI 安全是其中最稀缺的交叉子集。</li>
+        <li>美国参照系：网安招聘职位中约 10% 明确要求 AI 技能（CyberSeek 最新报告期口径）；AI Workforce Consortium 统计 G7 国家网安职位 AI 技能要求一年内翻倍，AI 安全工程师是少数逆势增长的网安岗位。</li>
+        <li>薪资样本（公开 JD/猎聘）：大模型安全专家 30–60K×16薪（杭州）；AI 安全总监级 100–200K/月；绿盟校招综合年薪 14–35 万；对标美国 AI 安全岗均值约 $145K/年（社区统计口径，供参考）。</li>
+      </ul>
+    </section>
+
+    <!-- ======== 四 ======== -->
+    <section id="ch4">
+      <h2>四、五个具体从业方向</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>方向</th><th>工作内容</th><th>适合背景</th><th>国内需求度</th></tr></thead>
+          <tbody>
+            <tr><td class="dir">1. 大模型安全红队/评估</td><td>越狱、注入、语料/内容抽检、备案评估、自动化评估平台</td><td>渗透测试、安全研究</td><td><span class="stars">★★★★★</span>（备案刚需+厂商服务线）</td></tr>
+            <tr><td class="dir">2. AI 合规与治理审计</td><td>GB/T 45654 评估、备案材料、ISO 42001/NIST RMF 体系审计、AI 风险台账</td><td>GRC、内审、法务+技术</td><td><span class="stars">★★★★★</span>（金融政企+律所/咨询）</td></tr>
+            <tr><td class="dir">3. AI 安全防护研发</td><td>防护网关（大模型卫士类）、检测模型、WAF-for-LLM、Agent 安全中间件</td><td>安全研发、后端+ML</td><td><span class="stars">★★★★</span>（安全厂商主战场）</td></tr>
+            <tr><td class="dir">4. AI4Sec（用 AI 做安全）</td><td>安全大模型、智能 SOC、漏洞挖掘智能体（QAX-GPT 类产品）</td><td>算法+安全双修</td><td><span class="stars">★★★★</span>（厂商差异化竞争点）</td></tr>
+            <tr><td class="dir">5. AI 生成检测与内容安全</td><td>深度合成检测、水印、内容安全模型（国内特色）</td><td>算法/CV/NLP</td><td><span class="stars">★★★</span>（大厂内容安全部门）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>选方向建议</strong>：技术底子强走 1→3/4；沟通与文档能力强走 2；1 和 2 的复合人才（会攻又会写报告）目前最稀缺，也最接近「审计」本义。</p>
+    </section>
+
+    <!-- ======== 五 ======== -->
+    <section id="ch5">
+      <h2>五、机会与风险（诚实评估）</h2>
+
+      <h3>机会</h3>
+      <ol>
+        <li><strong>政策确定性最强</strong>：备案制度已运行三年且加速（2026 年以来月均新增约 60 款），评估是法定动作而非市场自发需求——抗行业周期。</li>
+        <li><strong>人才供给断层</strong>：既懂攻防又懂 Transformer 的人极少；65.9% 高校刚开始开课，毕业生输出滞后 2–3 年，窗口期在此。</li>
+        <li><strong>薪资溢价</strong>：同级别 AI 安全岗普遍高于传统渗透/安服岗 30–50%（JD 样本佐证），总监级缺口更大。</li>
+        <li><strong>国际接轨</strong>：OWASP/NIST/ISO 框架全球通用，OSAI/AAIA 认证国际认可，技能可迁移性强（出海安全服务也是选项）。</li>
+        <li><strong>赛道扩张中</strong>：Agent 安全、MCP 生态审计、智能网联汽车 AI、AI+金融/医疗行业合规，每个新场景都复制一遍「评估需求」。</li>
+      </ol>
+
+      <h3>风险</h3>
+      <ol>
+        <li><strong>技术半衰期短</strong>：LLM 攻击面两年一换代（2023 越狱为主→2025 RAG/供应链→2026 Agent/MCP），持续学习是硬成本；纯「背 OWASP 清单」型选手会被淘汰。</li>
+        <li><strong>岗位定义模糊</strong>：部分公司挂「AI 安全」头衔实际做传统安服或内容审核，入坑前要看清 JD（是否含红队/评估/训练链路字样）。</li>
+        <li><strong>评估方法论不成熟</strong>：自动化评估工具对复杂 Agent 场景覆盖率有限，甲方可能质疑评估结论效力；行业处于「先有岗位后有标准」阶段。</li>
+        <li><strong>政策双向性</strong>：若未来备案要求收紧或行业整顿，短期需求波动可能发生（参照教培/互金先例，但 AI 是国家战略方向，系统性风险低）。</li>
+        <li><strong>竞争升温</strong>：高校开课后 2–3 年应届生涌入，初级岗溢价会回落；尽早建立「实战项目+认证+开源」壁垒是应对之道。</li>
+      </ol>
+    </section>
+
+    <!-- ======== 六 ======== -->
+    <section id="ch6">
+      <h2>六、学习路径：0 → 24 个月行动方案</h2>
+
+      <h3>阶段 0：基础补全（0–6 个月，转行友好）</h3>
+      <ul>
+        <li><strong>传统安全</strong>：OWASP Top 10（Web 版）+ Burp Suite + 靶场（PortSwigger Academy 免费）；Linux/网络基础。</li>
+        <li><strong>AI 基础</strong>：吴恩达 Machine Learning Specialization（或李沐《动手学深度学习》）；Transformer 原理；用 PyTorch 跑通微调（LoRA）。</li>
+        <li><strong>编程</strong>：Python 熟练（requests、API 调用、数据处理）；Git。</li>
+        <li><strong>认证起点</strong>：无基础先 CISP（国内通用门槛）；有渗透基础可直考 OSCP。</li>
+      </ul>
+
+      <h3>阶段 1：专精攻防（6–12 个月）</h3>
+      <ul>
+        <li>精读 OWASP LLM Top 10 2025 每个条目的攻击向量与缓解措施（官方中文版）；MITRE ATLAS 战术对齐。</li>
+        <li>动手：搭建本地 LLM（Ollama/vLLM）自建靶场，用 Garak/PyRIT/腾讯 A.I.G 跑通评估流程；读微软 AI Red Team 公开课程（免费）。</li>
+        <li>合规实操：精读 GB/T 45654 全文 + 备案流程（网信办公告、各省网信办材料清单）；亲手按第 9 章抽样标准做一次模拟自评估。</li>
+        <li><strong>认证</strong>：CISP-AISS（注册人工智能安全专业人员）/ CISP-AISA（AI 安全评估方向）——国家级、2026 年新首发（测评中心官方白皮书 2026-05 发布），红利期性价比高；预算充足考 OffSec AI-300 → <strong>OSAI</strong>（24 小时实操考试，国际红队硬通货）。</li>
+      </ul>
+
+      <h3>阶段 2：实战积累（12–24 个月）</h3>
+      <ul>
+        <li>项目三选一：① 开源贡献（A.I.G、JADE、Garak 提 PR）；② SRC 挖洞（各厂 LLM 应用/Agent 漏洞悬赏，字节/腾讯均有专项）；③ 公司内 AI 应用安全评估落地（最有说服力）。</li>
+        <li>输出：写技术文章（安全客/FreeBuf/知乎），目标 3–5 篇有流量文章 = 面试敲门砖。</li>
+        <li>治理向加强：ISACA AAIA（高级 AI 审计）或 ISO 42001 Lead Auditor，瞄准金融/咨询岗。</li>
+      </ul>
+
+      <h3>阶段 3：专家化（24 个月+）</h3>
+      <ul>
+        <li>选择一个纵深：Agent/MCP 安全、模型安全研究（对齐/越狱/投毒，可发论文）、AI 审计产品化（评估平台研发）。</li>
+        <li>参与标准制定（TC260 工作组、信通院标准）或行业分享，建立个人品牌。</li>
+        <li>认证收尾：OSAI+ / AAIA / SANS AI 方向，按赛道择一。</li>
+      </ul>
+
+      <h3 id="ch6-cert">认证路线图（国内优先 + 国际对标）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>阶段</th><th>国内</th><th>国际</th></tr></thead>
+          <tbody>
+            <tr><td><strong>入门</strong></td><td>CISP</td><td>Security+/OSCP（攻向）</td></tr>
+            <tr><td><strong>专精</strong></td><td><strong>CISP-AISS / CISP-AISA</strong></td><td><strong>OSAI</strong>（OffSec AI-300）、HTB AI Red Teamer Path</td></tr>
+            <tr><td><strong>治理</strong></td><td>—</td><td><strong>ISACA AAIA</strong>、ISO 42001 Lead Auditor</td></tr>
+            <tr><td><strong>高阶</strong></td><td>—</td><td>OSAI+、SANS 相关课程</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>学习资源清单（免费为主）</h3>
+      <ul>
+        <li><strong>框架</strong>：OWASP LLM Top 10 官网（中文）、MITRE ATLAS、NIST AI RMF + Playbook。</li>
+        <li><strong>课程</strong>：Microsoft Learn「AI Red Team」模块（免费）、PortSwigger Academy、HTB Academy AI 路径（付费）、奇安信攻防社区《AI 红队实践学习路线》。</li>
+        <li><strong>开源书</strong>：yeasy《大模型安全权威指南》（GitBook 免费）。</li>
+        <li><strong>工具</strong>：Garak、PyRIT、Promptfoo、腾讯 A.I.G、复旦 JADE、SecBench。</li>
+        <li><strong>情报</strong>：arXiv cs.CR/cs.LG、腾讯朱雀/绿盟/奇安信公众号、安全内参、OWASP ASI 项目页。</li>
+      </ul>
+    </section>
+
+    <!-- ======== 七 ======== -->
+    <section id="ch7">
+      <h2>七、晋升规划（对标国内大厂职级体系）</h2>
+
+      <h3>技术线（适合攻防/研究向）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>阶段</th><th>年限</th><th>对标职级</th><th>核心产出</th><th>参考年薪（包）</th></tr></thead>
+          <tbody>
+            <tr><td><strong>校招/转行</strong></td><td>0</td><td>P5–P6 / L3–L4</td><td>靶场/CTF/开源 PR</td><td>20–35 万</td></tr>
+            <tr><td><strong>评估工程师</strong></td><td>2–3 年</td><td>P6–P7 / L4–L5</td><td>独立完成模型/应用评估项目、备案支撑</td><td>35–60 万</td></tr>
+            <tr><td><strong>高级工程师/研究员</strong></td><td>4–6 年</td><td>P7–P8 / L5–L6</td><td>评估平台/方法论沉淀、漏洞挖掘、标准参与</td><td>60–100 万</td></tr>
+            <tr><td><strong>专家/实验室负责人</strong></td><td>8 年+</td><td>P9 / L7</td><td>团队带教、行业影响力、标准制定</td><td>100–200 万+</td></tr>
+            <tr><td><strong>首席科学家/实验室主任</strong></td><td>10 年+</td><td>P10+ / L8+</td><td>公司 AI 安全战略</td><td>200 万+，期权/股票另计</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>管理线（适合治理/合规向）</h3>
+      <p>安全评估工程师 → AI 安全团队负责人（3–5 年）→ 安全总监/CSO（6–10 年）→ AI 治理负责人/首席信任官（AIGC 大厂新设岗，如泰康 JD 所示的「AI 安全治理制度、规范与流程」职能）。</p>
+
+      <h3>转型与自由态</h3>
+      <ul>
+        <li><strong>甲方合规</strong>：金融/政企 AI 安全合规岗，稳定性高，40–80 万/年。</li>
+        <li><strong>第三方评估机构/律所技术顾问</strong>：备案评估外包、涉 AI 诉讼技术证据（最高法意见后需求增长）。</li>
+        <li><strong>独立顾问/讲师</strong>：CISP-AISS 等培训讲师、中小企业 AI 安全咨询——市场成熟后是高毛利方向。</li>
+      </ul>
+
+      <h3>晋升关键节点提醒</h3>
+      <ul>
+        <li><strong>第 3 年</strong>：必须有一项「可展示的深度」——无论是某类攻击面的独有打法、一个开源工具、还是标准参与经历；否则与新人拉不开差距。</li>
+        <li><strong>第 5 年</strong>：技术线与管理线要选边，同时保留「能写报告」的底色（晋升答辩/甲方沟通都用得上）。</li>
+        <li><strong>全程</strong>：保持「一年一个大版本」的自我更新节奏——2024 学越狱、2025 学 RAG/供应链、2026 学 Agent/MCP，与行业同步。</li>
+      </ul>
+    </section>
+
+    <!-- ======== 八 ======== -->
+    <section id="ch8">
+      <h2>八、90 天启动清单（可直接执行）</h2>
+      <ul class="checklist" id="checklist">
+        <li><input type="checkbox" id="t1"><label for="t1"><span><strong>第 1–30 天</strong>：通读 OWASP LLM Top 10 2025 中文版 + GB/T 45654 全文；搭好本地 Ollama 靶场；跑通 Garak 第一次扫描。</span></label></li>
+        <li><input type="checkbox" id="t2"><label for="t2"><span><strong>第 31–60 天</strong>：复现 3 类攻击（提示注入、越狱、RAG 泄漏）并写记录；报 CISP-AISS 培训班。</span></label></li>
+        <li><input type="checkbox" id="t3"><label for="t3"><span><strong>第 61–90 天</strong>：用 PyRIT 对某开源模型做一次完整红队并产出报告模板；投递 3–5 个 AI 安全岗位试水面试，用反馈修正学习方向。</span></label></li>
+      </ul>
+    </section>
+
+    <!-- ======== 九 ======== -->
+    <section class="src" id="ch9">
+      <h2>九、信息来源与可信度分层</h2>
+
+      <h3><span class="src-badge src-a">A 层</span>官方/权威机构，直接引用</h3>
+      <ul class="src-list">
+        <li>OWASP Top 10 for LLM Applications 2025：<a href="https://genai.owasp.org/llm-top-10/" target="_blank" rel="noopener">genai.owasp.org/llm-top-10</a> <span class="note">（国际官方项目）</span></li>
+        <li>MITRE ATLAS：<a href="https://atlas.mitre.org/" target="_blank" rel="noopener">atlas.mitre.org</a> <span class="note">（官方）</span></li>
+        <li>NIST AI RMF：<a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener">nist.gov/itl/ai-risk-management-framework</a> <span class="note">（美国政府官方）</span></li>
+        <li>Microsoft AI Red Team：<a href="https://learn.microsoft.com/en-us/security/ai-red-team/" target="_blank" rel="noopener">learn.microsoft.com/security/ai-red-team</a> <span class="note">（官方）</span></li>
+        <li>ISO/IEC 42001:2023：<a href="https://www.iso.org/standard/42001" target="_blank" rel="noopener">iso.org/standard/42001</a> <span class="note">（国际标准组织）</span></li>
+        <li>网信办备案公告（2026-09-14，累计 1112 款备案数据）：<a href="https://www.cac.gov.cn/2026-09/14/c_1791136833136332.htm" target="_blank" rel="noopener">www.cac.gov.cn/2026-09/14/c_1791136833136332.htm</a> <span class="note">（此前 2026-05-13 公告累计 868 款：<a href="https://www.cac.gov.cn/2026-05/13/c_1780413225190669.htm" target="_blank" rel="noopener">链接</a>）</span></li>
+        <li>GB/T 45654—2025 标准公开页：<a href="https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=F67D3F376E0A0A0FF5317FB36B32A30A" target="_blank" rel="noopener">openstd.samr.gov.cn</a></li>
+        <li>TC260-003 专家解读：<a href="https://www.tc260.org.cn/tc260/hygd1/202403/42628d8f510f43f0b66a5590bb23b809.shtml" target="_blank" rel="noopener">www.tc260.org.cn</a></li>
+        <li>锦天城律所《生成式人工智能服务安全基本要求》解读（含 9.2/9.3 抽样条款原文）：<a href="https://www.allbrightlaw.com/CN/10531/51dcf1292975a1d6.aspx" target="_blank" rel="noopener">www.allbrightlaw.com</a></li>
+        <li>中国信息安全测评中心（CISP-AISS/AISA 发证机构）：<a href="https://www.itsec.gov.cn/" target="_blank" rel="noopener">www.itsec.gov.cn</a></li>
+        <li>腾讯朱雀实验室（A.I.G 开源）：<a href="https://matrix.tencent.com/zh/about" target="_blank" rel="noopener">matrix.tencent.com/zh/about</a> ｜ <a href="https://github.com/Tencent/AI-Infra-Guard" target="_blank" rel="noopener">github.com/Tencent/AI-Infra-Guard</a></li>
+        <li>OffSec OSAI/AI-300：<a href="https://www.offsec.com/courses/ai-300/" target="_blank" rel="noopener">www.offsec.com/courses/ai-300</a></li>
+        <li>人民日报《人工智能人才需求大》：<a href="https://paper.people.com.cn/rmrb/pc/content/202505/28/content_30075801.html" target="_blank" rel="noopener">paper.people.com.cn</a> <span class="note">（人社部 500 万缺口）</span></li>
+        <li>中国科技网/ISC2 人才缺口报道：<a href="https://www.stdaily.com/web/gdxw/2025-09/17/content_402535.html" target="_blank" rel="noopener">www.stdaily.com</a></li>
+        <li>麦肯锡中国 AI 人才缺口：<a href="https://www.mckinsey.com.cn/wp-content/uploads/2023/08/How-businesses-can-close-Chinas-AI-talent-gap-v4-digital7.24.pdf" target="_blank" rel="noopener">www.mckinsey.com.cn（PDF）</a></li>
+        <li>最高法涉 AI 纠纷意见：<a href="https://www.court.gov.cn/zixun/xiangqing/511101.html" target="_blank" rel="noopener">www.court.gov.cn/zixun/xiangqing/511101.html</a></li>
+      </ul>
+
+      <h3><span class="src-badge src-b">B 层</span>一线社区/厂商公开信息，交叉引用</h3>
+      <ul class="src-list">
+        <li>奇安信 Gartner AI 安全测试代表供应商 / 国家级 AI 安全服务资质：<a href="https://www.qianxin.com/news/detail?news_id=14450" target="_blank" rel="noopener">qianxin.com/news/detail?news_id=14450</a> ｜ <a href="https://www.qianxin.com/news/detail?news_id=15394" target="_blank" rel="noopener">news_id=15394</a></li>
+        <li>绿盟 AI-SCAN：<a href="https://www.nsfocus.com.cn/html/2026/697_0330/286.html" target="_blank" rel="noopener">www.nsfocus.com.cn</a></li>
+        <li>复旦白泽 JADE：<a href="https://whitzard-ai.github.io/" target="_blank" rel="noopener">whitzard-ai.github.io</a></li>
+        <li>腾讯/字节/小米/华为云招聘 JD<span class="note">（careers.tencent.com、jobs.bytedance.com、xiaomi.jobs、huaweicloud.com）</span></li>
+        <li>安全内参《面向 AI 智能体的红队测试实战》（OWASP ASI 金融场景）：<a href="https://www.secrss.com/articles/90244" target="_blank" rel="noopener">www.secrss.com/articles/90244</a></li>
+        <li>猎聘大模型安全专家薪资样本：<a href="https://www.liepin.com/zpdmxaqzjksualn/" target="_blank" rel="noopener">www.liepin.com</a></li>
+        <li>知乎 CISP-AISA 讨论：<a href="https://zhuanlan.zhihu.com/p/2066181927372076878" target="_blank" rel="noopener">zhuanlan.zhihu.com</a></li>
+        <li>ISACA ISO 42001 Lead Auditor 培训信息：<a href="https://engage.isaca.org" target="_blank" rel="noopener">engage.isaca.org</a></li>
+      </ul>
+
+      <h3><span class="src-badge src-c">C 层</span>社区教程，仅佐证</h3>
+      <ul class="src-list">
+        <li>奇安信攻防社区《AI 红队实践学习路线》：<a href="https://mdr.skyeye.qianxin.com/forum/share/4449" target="_blank" rel="noopener">mdr.skyeye.qianxin.com</a></li>
+        <li>博客园《AI 安全工程师完全指南》<span class="note">（岗位量/薪资统计为社区口径）</span>：<a href="https://www.cnblogs.com/itech/p/21710840" target="_blank" rel="noopener">www.cnblogs.com/itech/p/21710840</a></li>
+        <li>Practical DevSecOps AI Red Teaming 指南<span class="note">（「60% 企业 2026 年开展 AI 红队」为厂商口径）</span>：<a href="https://www.practical-devsecops.com/ai-red-teaming-beginners-guide/" target="_blank" rel="noopener">practical-devsecops.com</a></li>
+      </ul>
+
+      <div class="disclaimer">
+        <strong>说明与免责</strong>
+        <ul>
+          <li>薪资数据来自公开 JD/招聘平台，非官方统计，随城市/行业/行情波动；标注「社区口径」的数据未经权威验证。</li>
+          <li>本报告调研截至 2026-11-01；法规（人工智能法）、标准（备案细则）处于演进中，重大决策前请复核最新官方公告。</li>
+          <li>无外部来源支撑的部分（如职业发展主观建议）为分析推断，已尽量与 A/B 层证据区分。</li>
+          <li>2026-11-04 复核修正：CISP-AISS/AISA 首发时间为 2026 年（原稿误作 2025 年底）；ISC2 480 万缺口为 2024 年研究口径；备案数据更新至 2026-08-31（1112 款）。</li>
+        </ul>
+      </div>
+
+      <footer class="page-foot">AI 安全审计职业方向深度调研报告 · 调研截至 2026-11-01 · 本页面为该 Markdown 报告的网页版</footer>
+    </section>
+  </main>
+</div>
+
+<details class="toc-mobile"><summary>目录</summary>
+  <nav>
+    <a class="lvl1" href="#summary">摘要（先读结论）</a>
+    <a class="lvl1" href="#ch1">一、什么是 AI 安全审计</a>
+    <a class="lvl1" href="#ch2">二、技能全景</a>
+    <a class="lvl1" href="#ch3">三、国内大环境</a>
+    <a class="lvl1" href="#ch4">四、五个具体从业方向</a>
+    <a class="lvl1" href="#ch5">五、机会与风险</a>
+    <a class="lvl1" href="#ch6">六、学习路径 0→24 个月</a>
+    <a class="lvl1" href="#ch7">七、晋升规划</a>
+    <a class="lvl1" href="#ch8">八、90 天启动清单</a>
+    <a class="lvl1" href="#ch9">九、信息来源与可信度分层</a>
+  </nav>
+</details>
+
+<button id="toTop" title="返回顶部" aria-label="返回顶部">↑</button>
+
+<script>
+  // 目录高亮当前章节
+  const links = document.querySelectorAll('nav.toc a');
+  const targets = [...links].map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  const map = new Map(targets.map(t => [t.id, 'nav.toc a[href="#'+t.id+'"]']));
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(a => a.classList.remove('active'));
+        const a = map.get(e.target.id);
+        if (a) a.classList.add('active');
+      }
+    });
+  }, {rootMargin:'-20% 0px -70% 0px'});
+  targets.forEach(t => io.observe(t));
+
+  // 90 天清单状态持久化
+  document.querySelectorAll('#checklist input').forEach(cb => {
+    const k = 'audit-report-' + cb.id;
+    if (localStorage.getItem(k) === '1') { cb.checked = true; cb.closest('li').classList.add('done'); }
+    cb.addEventListener('change', () => {
+      localStorage.setItem(k, cb.checked ? '1' : '0');
+      cb.closest('li').classList.toggle('done', cb.checked);
+    });
+  });
+
+  // 返回顶部
+  const top = document.getElementById('toTop');
+  addEventListener('scroll', () => top.classList.toggle('show', scrollY > 600), {passive:true});
+  top.addEventListener('click', () => scrollTo({top:0, behavior:'smooth'}));
+</script>
+</body>
+</html>
